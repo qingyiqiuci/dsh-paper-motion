@@ -24,7 +24,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node --check src/client.js && node --check src/runtime.js && node --check src/index.js && node --check src/client-entry.js",
-    "test": "node tools/test-client-bundle.mjs && node tools/test-edge.mjs && node tools/test-interrupts.mjs && node tools/test-flight.mjs && node tools/test-media.mjs && node tools/test-focus.mjs && node tools/test-follow.mjs && node tools/test-quality.mjs",
+    "test": "node tools/test-client-bundle.mjs && node tools/test-edge.mjs && node tools/test-interrupts.mjs && node tools/test-flight.mjs && node tools/test-media.mjs && node tools/test-focus.mjs && node tools/test-follow.mjs && node tools/test-quality.mjs && node tools/test-micro.mjs",
     "test:client": "node tools/test-client-bundle.mjs",
     "test:edge": "node tools/test-edge.mjs",
     "test:interrupts": "node tools/test-interrupts.mjs",
@@ -33,6 +33,7 @@
     "test:focus": "node tools/test-focus.mjs",
     "test:follow": "node tools/test-follow.mjs",
     "test:quality": "node tools/test-quality.mjs",
+    "test:micro": "node tools/test-micro.mjs",
     "shots": "node tools/capture-shots.mjs"
   },
   "engines": {

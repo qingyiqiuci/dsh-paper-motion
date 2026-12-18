@@ -2114,10 +2114,27 @@
       } catch (_) { /* noop */ }
     }
 
+    function markRowEntrance(node) {
+      if (!motionActive() || systemReducedMotion(win)) return false
+      if (!isElement(node) || !node.isConnected || !node.matches) return false
+      if (node.closest && node.closest('.dshm-layer')) return false
+      var kind = node.getAttribute('data-chat-flow-kind')
+      if (!kind || kind === 'user' || kind === 'steering') return false
+      if (node.matches('[data-submission-echo]')) return false
+      if (node.querySelector && node.querySelector('[data-chat-flow-kind]')) return false
+      if (node.classList.contains('dshm-row-enter')) return false
+      node.classList.add('dshm-row-enter')
+      win.setTimeout(function () {
+        try { node.classList.remove('dshm-row-enter') } catch (_) { /* noop */ }
+      }, 420)
+      return true
+    }
+
     function onMutations(records) {
       var added = []
       var conversationChanged = false
       var attributeSeen = false
+      var entranceLeft = 4
       var scroller = scrollGlide && scrollGlide.scroller
       var scrollerLive = !!(scroller && scroller.isConnected)
       for (var r = 0; r < records.length; r++) {
@@ -2160,6 +2177,7 @@
               (node.querySelector && node.querySelector('[data-composer-card]'))) {
             markSendButtons(node)
           }
+          if (inConversation && scrollerLive && entranceLeft > 0 && markRowEntrance(node)) entranceLeft--
           if (inConversation && (pending || active || preparing)) collectRows(node, added)
         }
         if (inConversation) conversationChanged = true
