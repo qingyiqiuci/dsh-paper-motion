@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DSH Motion — tail-follow state harness</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.5 system-ui, sans-serif; background: #fcfcfb; color: #0b0b0b; }
+  #scroller { position: absolute; inset: 0 0 130px 0; overflow-y: auto; }
+  #flow { width: min(820px, calc(100% - 80px)); margin: 0 auto; padding: 24px 0 80px; display: flex; flex-direction: column; gap: 10px; }
+  .row { flex: none; border-radius: 8px; background: rgba(64,52,36,.07); padding: 10px 14px; }
+  .answer { display: flex; flex-direction: column; gap: 10px; }
+  .answer p { margin: 0; padding: 8px 12px; border-radius: 8px; background: rgba(217,119,87,.09); }
+  #seat { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; display: flex; align-items: center; justify-content: center; background: #fcfcfb; border-top: 1px solid rgba(0,0,0,.08); }
+  #card { display: flex; align-items: center; width: min(820px, calc(100% - 80px)); gap: 10px; }
+  #editor { flex: 1; min-height: 24px; outline: none; }
+  button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #d97757; color: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+</style>
+</head>
+<body>
+<div data-conversation-scroll id="scroller">
+  <div data-chat-flow id="flow"></div>
+</div>
+<div data-composer-seat id="seat" data-conversation-region="composer">
+  <div data-composer-card id="card">
+    <div id="editor" contenteditable="true" role="textbox"></div>
+    <button id="run" type="button" aria-label="停止生成">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor"></rect></svg>
+    </button>
+  </div>
+</div>
+<button id="toBottom" class="V4vHZW_toBottom" aria-label="回到底部" style="position:absolute;right:20px;bottom:150px;z-index:5;width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#fff;">↓</button>
+<nav aria-label="轮次导航" style="position:absolute;right:70px;bottom:150px;z-index:5;"><button id="turnNav" data-index="0" aria-label="跳转到第 1 轮" style="width:28px;height:28px;">1</button></nav>
+<script src="../src/runtime.js"></script>
+<script>
+(function () {
+  var scroller = document.getElementById('scroller')
+  var flow = document.getElementById('flow')
+  var run = document.getElementById('run')
+  var rawDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop')
+  function rawTop() { return rawDesc.get.call(scroller) }
+  function floor() { return Math.max(0, scroller.scrollHeight - scroller.clientHeight) }
+
+  // Seed enough history that the answer starts above the fold as it streams.
+  for (var i = 0; i < 15; i++) {
+    var seed = document.createElement('div')
+    seed.className = 'row'
+    seed.textContent = '历史消息 ' + (i + 1) + ' · ' + '用于提供滚动空间。'.repeat(3)
+    flow.appendChild(seed)
+  }
+  var answer = document.createElement('div')
+  answer.className = 'answer'
+  answer.setAttribute('data-chat-flow-kind', 'assistant-step')
+  answer.setAttribute('data-chat-group-part', 'response')
+  answer.setAttribute('data-chat-turn', '3')
+  flow.appendChild(answer)
+
+  var rt = window.DshMotionRuntime.createRuntime({
+    storage: { getItem: function () { return null }, setItem: function () {} },
+  })
+  window.__DSH_MOTION__ = rt
+  scroller.scrollTop = floor()
+  rt.start()
+
+  // --- Minimal faithful copy of DSH's ScrollFollow / ChatReading state ------
+  // DSH reads element.scrollTop (including the runtime's virtualized getter) to
+  // decide whether the reader moved away. If an eased tail-follow makes that
+  // getter trail the floor, DSH marks followingTail=false at its sample tick
+  // and stops following later streamed chunks mid-answer.
+  var follow = {
+    following: true,
+    observationTop: scroller.scrollTop,
+    sampleTimer: null,
+    sampleMs: 80,
+    threshold: 25,
+    chunks: 0,
+    followedChunks: 0,
+    detachedAt: null,
+    samples: [],
+  }
+  function n(v) { return Math.round(v * 100) / 100 }
+  function metrics() {
+    return { top: scroller.scrollTop, floor: floor(), raw: rawTop() }
+  }
+  function publish(tag) {
+    follow.samples.push({
+      t: Math.round(performance.now() * 10) / 10,
+      tag: tag,
+      top: n(scroller.scrollTop), raw: n(rawTop()), floor: n(floor()),
+      following: follow.following,
+      observationTop: n(follow.observationTop),
+      hold: !!rt._internal.getScrollGlide() && rt._internal.getScrollGlide().virtualHold,
+      glide: rt._internal.getScrollGlide() && rt._internal.getScrollGlide().glide,
+    })
+  }
+  function cancelPending() {
+    if (follow.sampleTimer !== null) clearTimeout(follow.sampleTimer)
+    follow.sampleTimer = null
+  }
+  function followTail() {
+    cancelPending()
+    follow.following = true
+    var m = metrics()
+    var target = m.floor
+    if (Math.abs(m.top - target) > 0.01) scroller.scrollTop = target
+    var landed = scroller.scrollTop
+    follow.observationTop = landed
+    publish('followTail')
+  }
+  function flushSample() {
+    follow.sampleTimer = null
+    var m = metrics()
+    var movedByReader = Math.abs(m.top - Math.min(follow.observationTop, m.floor)) > 0.5
+    if (!movedByReader) {
+      if (follow.following) followTail()
+      return
+    }
+    follow.following = Math.abs(m.floor - m.top) <= follow.threshold
+    if (!follow.following && follow.detachedAt === null) follow.detachedAt = follow.chunks
+    publish('sample')
+  }
+  scroller.addEventListener('scroll', function () {
+    if (follow.observationTop !== null && scroller.scrollTop === follow.observationTop) return
+    var m = metrics()
+    var movedByReader = Math.abs(m.top - Math.min(follow.observationTop, m.floor)) > 0.5
+    if ((!movedByReader && follow.following) ||
+        (movedByReader && Math.abs(m.top - m.floor) < 1)) {
+      followTail()
+      return
+    }
+    if (follow.sampleTimer === null) follow.sampleTimer = setTimeout(flushSample, follow.sampleMs)
+  }, { passive: true })
+  scroller.addEventListener('scrollend', function () {
+    if (follow.sampleTimer !== null) flushSample()
+  }, { passive: true })
+  document.getElementById('toBottom').addEventListener('click', function () {
+    // Mirrors DSH's `reading.followTail()`: always forces tail following.
+    follow.following = true
+    followTail()
+    publish('toBottomClick')
+  })
+  document.getElementById('turnNav').addEventListener('click', function () {
+    // Mirrors DSH navigation.scrollToTurn -> viewport.write().
+    scroller.scrollTop = 180
+    publish('turnNavClick')
+  })
+
+  // Appends one streamed paragraph and runs DSH's content-commit path: it only
+  // calls followTail() while its own followingTail state is still true.
+  window.__streamChunk = function (label) {
+    var p = document.createElement('p')
+    p.textContent = label || ('第 ' + (answer.children.length + 1) + ' 条：流式回答内容，用来推进会话高度。')
+    answer.appendChild(p)
+    follow.chunks += 1
+    if (follow.following) {
+      follow.followedChunks += 1
+      followTail()
+    }
+    publish('chunk')
+  }
+  window.__completeStream = function () {
+    cancelPending()
+    run.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.3125 2L3 7.2V4.5L8.3125 2Z" fill="currentColor"></path></svg>'
+    run.setAttribute('aria-label', '发送消息')
+    publish('complete')
+  }
+  // Goal-driven automatic continuation: DSH queues a new turn (new
+  // data-chat-turn) without a composer send. Its process rows first follow the
+  // bottom, then the new response block gets the 1/3 reading-line pin.
+  window.__goalRoundStart = function () {
+    cancelPending()
+    run.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor"></rect></svg>'
+    run.setAttribute('aria-label', '停止生成')
+    var row = document.createElement('div')
+    row.className = 'row'
+    row.setAttribute('data-chat-turn', '4')
+    row.setAttribute('data-chat-flow-kind', 'turn-process')
+    row.textContent = '继续执行目标 · 第 2 轮（goal round 4）'
+    flow.appendChild(row)
+    follow.following = true
+    followTail()
+    publish('goalRoundStart')
+  }
+  window.__goalAnswerStart = function () {
+    var next = document.createElement('div')
+    next.className = 'answer'
+    next.setAttribute('data-chat-flow-kind', 'assistant-step')
+    next.setAttribute('data-chat-group-part', 'response')
+    next.setAttribute('data-chat-turn', '4')
+    var p = document.createElement('p')
+    p.textContent = '第 1 条：这是 goal 驱动下一轮回答的开头，检查它是否被固定在 1/3 阅读线。'
+    next.appendChild(p)
+    answer = next
+    flow.appendChild(answer)
+    follow.following = true
+    followTail()
+    publish('goalAnswerStart')
+  }
+  window.__followState = function () {
+    var sr = scroller.getBoundingClientRect()
+    var ar = answer.getBoundingClientRect()
+    var seat = document.getElementById('seat').getBoundingClientRect()
+    return {
+      following: follow.following,
+      observationTop: follow.observationTop,
+      sampleMs: follow.sampleMs,
+      chunks: follow.chunks,
+      followedChunks: follow.followedChunks,
+      detachedAt: follow.detachedAt,
+      top: scroller.scrollTop,
+      raw: rawTop(),
+      floor: floor(),
+      answerTopRel: Math.round((ar.top - sr.top) * 100) / 100,
+      readingH: Math.round((seat.top - sr.top) * 100) / 100,
+      hold: !!rt._internal.getScrollGlide() && rt._internal.getScrollGlide().virtualHold,
+      samples: follow.samples.slice(),
+      turnFocus: rt._internal.getTurnFocus(),
+      glide: rt._internal.getScrollGlide(),
+    }
+  }
+  window.__setSampleMs = function (ms) { follow.sampleMs = ms }
+})()
+</script>
+</body>
+</html>

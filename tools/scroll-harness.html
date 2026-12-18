@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DSH Motion — scroll & retarget harness</title>
+<link rel="stylesheet" href="../src/motion.css">
+<style>
+  body { margin: 20px; font: 14px/1.5 system-ui, sans-serif; background: #fcfcfb; color: #0b0b0b; }
+  #scroller { height: 260px; overflow: auto; border: 1px solid rgba(64,52,36,.18); border-radius: 12px; position: relative; max-width: 560px; }
+  #flow { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+  .seed-row { height: 52px; flex: none; border-radius: 8px; background: rgba(64,52,36,.06); }
+  .u-row { display: flex; justify-content: flex-end; }
+  .u-bubble { background: #f0f0ef; padding: 6px 10px; border-radius: 10px; max-width: 70%; }
+  .a-row { height: 28px; flex: none; border-radius: 6px; background: rgba(201,100,66,.08); }
+  [data-composer-card] { margin-top: 16px; max-width: 560px; border: 1px solid rgba(64,52,36,.18); border-radius: 16px; padding: 10px 12px; display: flex; gap: 8px; align-items: flex-end; background: #fff; }
+  #editor { flex: 1; min-height: 24px; outline: none; padding: 4px 2px; }
+  #send { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #d97757; display: inline-flex; align-items: center; justify-content: center; }
+  #send svg { display: block; }
+</style>
+</head>
+<body>
+<div id="scroller" data-conversation-scroll>
+  <div id="flow" data-chat-flow></div>
+</div>
+<div data-composer-card>
+  <div id="editor" contenteditable="true" role="textbox"></div>
+  <button id="send" type="button" aria-label="send">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8.3125 2L3 7.2V4.5L8.3125 2Z" fill="#fff"/></svg>
+  </button>
+</div>
+<script src="../src/runtime.js"></script>
+<script>
+(function () {
+  var scroller = document.getElementById('scroller')
+  var flow = document.getElementById('flow')
+  var editor = document.getElementById('editor')
+  var send = document.getElementById('send')
+  var rt = window.DshMotionRuntime.createRuntime({ storage: window.localStorage })
+  window.__DSH_MOTION__ = rt
+
+  for (var i = 0; i < 8; i++) {
+    var seed = document.createElement('div')
+    seed.className = 'seed-row'
+    seed.textContent = '历史消息 ' + (i + 1)
+    flow.appendChild(seed)
+  }
+  scroller.scrollTop = scroller.scrollHeight
+
+  window.__appendUser = function (text) {
+    var row = document.createElement('div')
+    row.className = 'u-row'
+    row.setAttribute('data-chat-flow-kind', 'user')
+    row.setAttribute('data-chat-flow-key', 'user-1')
+    var bubble = document.createElement('div')
+    bubble.className = 'u-bubble'
+    bubble.setAttribute('data-message-bubble', '')
+    bubble.textContent = text
+    row.appendChild(bubble)
+    flow.appendChild(row)
+    return row
+  }
+  window.__appendAgent = function (count) {
+    flow.setAttribute('data-chat-motion', '')
+    for (var i = 0; i < count; i++) {
+      var row = document.createElement('div')
+      row.className = 'a-row'
+      row.textContent = 'agent step'
+      flow.appendChild(row)
+    }
+  }
+  window.__snap = function () { scroller.scrollTop = scroller.scrollHeight }
+  window.__prepareSend = function (text) {
+    // DSH marks its flow column with an empty data-chat-motion attribute for
+    // the whole running turn as a CSS opt-in scope. It is not an active fold.
+    flow.setAttribute('data-chat-motion', '')
+    editor.innerText = text
+    editor.focus()
+    send.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse' }))
+  }
+  window.__trace = null
+  function rawScrollTop() {
+    // The runtime masks scroller.scrollTop with the intended destination while
+    // it eases DSH's tail follow, so visual verification must read the real
+    // element property underneath.
+    var desc = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop')
+    return desc && desc.get ? desc.get.call(scroller) : scroller.scrollTop
+  }
+  window.__startTrace = function (ms) {
+    var samples = []
+    var start = performance.now()
+    function tick() {
+      var now = performance.now()
+      // Sample in the task right after the frame's rAF callbacks (the runtime
+      // registers its flight step after this tracer). That is the composited
+      // pose actually presented, not a half-updated mix of the new WAAPI
+      // frame and the previous anchor transform.
+      setTimeout(function () {
+        var user = flow.querySelector('[data-chat-flow-kind="user"]')
+        var bubble = user && user.querySelector('[data-message-bubble]')
+        var clone = document.querySelector('[data-dshm-flight]')
+        var br = bubble ? bubble.getBoundingClientRect() : null
+        var cr = clone ? clone.getBoundingClientRect() : null
+        samples.push([
+          Math.round(now - start),
+          Math.round(rawScrollTop() * 10) / 10,
+          scroller.scrollHeight,
+          br ? Math.round((br.left + br.width / 2) * 10) / 10 : null,
+          br ? Math.round((br.top + br.height / 2) * 10) / 10 : null,
+          cr ? Math.round((cr.left + cr.width / 2) * 10) / 10 : null,
+          cr ? Math.round((cr.top + cr.height / 2) * 10) / 10 : null,
+          rt.getState().active ? 1 : 0,
+          bubble ? getComputedStyle(bubble).opacity : null,
+          getComputedStyle(document.documentElement).getPropertyValue('--dsw-menu-surface-fill').trim(),
+        ])
+        if (now - start < ms) requestAnimationFrame(tick)
+        else window.__trace = samples
+      }, 0)
+    }
+    requestAnimationFrame(tick)
+  }
+
+  rt.start()
+})()
+</script>
+</body>
+</html>

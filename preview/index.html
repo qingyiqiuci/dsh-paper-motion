@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN" data-dsh-motion="on" data-dsh-motion-skin="on" data-dsh-motion-intensity="balanced">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Motion · DSH 动效预览</title>
+  <link rel="stylesheet" href="../src/motion.css">
+  <link rel="stylesheet" href="./preview.css">
+</head>
+<body>
+  <div class="pv-shell">
+    <header class="pv-bar">
+      <div class="pv-brand">
+        <span class="pv-brand-mark" aria-hidden="true"></span>
+        <div class="pv-brand-text">
+          <div class="pv-brand-name">Paper Motion</div>
+          <div class="pv-brand-sub">DSH 动效插件 · 交互预览</div>
+        </div>
+      </div>
+      <div class="pv-controls" role="toolbar" aria-label="预览控制">
+        <div class="pv-seg" role="radiogroup" aria-label="动效强度">
+          <button class="pv-tool" type="button" data-mode="off" role="radio">关</button>
+          <button class="pv-tool" type="button" data-mode="calm" role="radio">克制</button>
+          <button class="pv-tool" type="button" data-mode="balanced" role="radio">平衡</button>
+          <button class="pv-tool" type="button" data-mode="lively" role="radio">灵动</button>
+        </div>
+        <button class="pv-tool pv-pill" type="button" id="pv-skin" aria-pressed="true"><span class="pv-dot" aria-hidden="true"></span>暖纸</button>
+        <button class="pv-tool pv-pill" type="button" id="pv-theme">深色</button>
+        <button class="pv-tool pv-pill pv-replay" type="button" id="pv-replay">重播投递 <span aria-hidden="true">↗</span></button>
+      </div>
+    </header>
+
+    <main class="pv-stage">
+      <aside class="pv-sidebar" aria-label="侧栏示意">
+        <div class="pv-side-head">
+          <div class="pv-logo">H</div>
+          <div>
+            <div class="pv-side-title">Harness</div>
+            <div class="pv-side-sub">工作区 · 纸间</div>
+          </div>
+        </div>
+        <button class="pv-new" type="button">
+          <span class="pv-new-plus" aria-hidden="true">+</span> 新建对话
+        </button>
+        <div class="pv-side-label">最近</div>
+        <div class="pv-session-list" role="tree" aria-label="会话">
+          <div class="pv-session" data-row-key="session:preview-1" role="treeitem" aria-selected="false">
+            <span class="pv-session-glyph" aria-hidden="true"></span>
+            <span class="pv-session-name">下午的光线，与一封回信</span>
+            <span class="pv-session-time">18:42</span>
+          </div>
+          <div class="pv-session" data-row-key="session:preview-2" role="treeitem" aria-selected="true">
+            <span class="pv-session-glyph" aria-hidden="true"></span>
+            <span class="pv-session-name">把话说轻，让思绪落地</span>
+            <span class="pv-session-time">刚刚</span>
+          </div>
+          <div class="pv-session" data-row-key="session:preview-3" role="treeitem" aria-selected="false">
+            <span class="pv-session-glyph" aria-hidden="true"></span>
+            <span class="pv-session-name">给周末留一段空白</span>
+            <span class="pv-session-time">昨天</span>
+          </div>
+          <div class="pv-session" data-row-key="session:preview-4" role="treeitem" aria-selected="false">
+            <span class="pv-session-glyph" aria-hidden="true"></span>
+            <span class="pv-session-name">关于慢下来的一次讨论</span>
+            <span class="pv-session-time">周一</span>
+          </div>
+        </div>
+        <div class="pv-side-foot">
+          <div class="pv-side-hint">输入一句话，按 <kbd>Enter</kbd><br>看文字从输入框飞入对话。</div>
+        </div>
+      </aside>
+
+      <section class="pv-main" aria-label="对话示意">
+        <div class="pv-head">
+          <div class="pv-head-title">把话说轻，让思绪落地</div>
+          <div class="pv-head-chips">
+            <span class="pv-chip">标准模式</span>
+            <span class="pv-chip pv-chip-accent">暖纸 · 平衡</span>
+          </div>
+        </div>
+
+        <div class="pv-scroll" id="pv-scroll">
+          <div class="pv-flow" data-chat-flow id="pv-flow">
+            <article class="pv-flow-item pv-assistant" data-chat-flow-kind="assistant-step" data-chat-group-part="response" data-chat-flow-key="seed-a1">
+              <div class="pv-assistant-head">
+                <span class="pv-asterisk" aria-hidden="true">✳</span>
+                <span>Harness</span>
+                <span class="pv-head-dot">·</span>
+                <span>18:41</span>
+              </div>
+              <div class="pv-md _markdown">
+                <h1>把话说轻，让思绪落地。</h1>
+                <p>下午好。这里没有需要赶的路，只有一段安静的留白，供你把想法慢慢放下来。</p>
+                <blockquote>好的界面不催人，它只是在你伸手的时候，恰好把光递过来。</blockquote>
+                <p>你可以直接输入，观察一句话如何从<strong>输入框</strong>被轻轻托起，越过留白，落进<strong>对话</strong>里。</p>
+              </div>
+            </article>
+
+            <article class="pv-flow-item pv-user" data-chat-flow-kind="user" data-chat-flow-key="seed-u1">
+              <div class="pv-bubble" data-message-bubble>帮我把这句话写得更有温度：谢谢你的帮助。</div>
+              <div class="pv-meta">18:42 · 已送达</div>
+            </article>
+
+            <article class="pv-flow-item pv-assistant" data-chat-flow-kind="assistant-step" data-chat-group-part="response" data-chat-flow-key="seed-a2">
+              <div class="pv-assistant-head">
+                <span class="pv-asterisk" aria-hidden="true">✳</span>
+                <span>Harness</span>
+                <span class="pv-head-dot">·</span>
+                <span>18:42</span>
+              </div>
+              <div class="pv-md _markdown">
+                <h2>把感谢落到具体的地方</h2>
+                <p>温度不是多加几个形容词，而是让对方知道：<em>这件事，我真的放在心上了。</em></p>
+                <blockquote>“谢谢你愿意花时间帮我。你的耐心，让这件原本棘手的事变得轻了一点。”</blockquote>
+                <p>这样写，有三处小小的变化：</p>
+                <ul>
+                  <li><strong>具体</strong>：说出对方做了什么，而不只是“谢谢”。</li>
+                  <li><strong>感受</strong>：告诉对方，这件事在你心里留下了什么。</li>
+                  <li><strong>留白</strong>：最后一句收得轻一点，让温度停在空气里。</li>
+                </ul>
+                <p>你可以把它改成自己的语气。比如在末尾加一句：<code>“下次换我帮你。”</code></p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="pv-composer-wrap">
+          <div class="pv-composer-inner">
+            <div class="pv-composer-card" data-composer-card>
+              <div class="pv-input" id="pv-input" contenteditable="true" role="textbox" aria-label="输入消息" spellcheck="false" data-placeholder="写点什么……按 Enter 投递"></div>
+              <div class="pv-composer-row">
+                <div class="pv-composer-left">
+                  <button class="pv-icon-btn" type="button" aria-label="添加附件">+</button>
+                  <button class="pv-model-chip" type="button" aria-haspopup="listbox">
+                    Sonnet 4.5 <span aria-hidden="true">⌄</span>
+                  </button>
+                </div>
+                <button class="pv-send" id="pv-send" type="button" aria-label="发送" disabled>
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="M8.3125 0.980183C8.66767 1.0531 8.97902 1.20418 9.2627 1.43233C9.48724 1.61297 9.73029 1.85793 9.97949 2.10714L14.707 6.83468L13.293 8.24874L9 3.95577V15.0417H7V3.95577L2.70703 8.24874L1.29297 6.83468L6.02051 2.10714C6.26971 1.85793 6.51277 1.61297 6.7373 1.43233C6.97662 1.23986 7.28445 1.04402 7.6875 0.980183C7.8973 0.947006 8.1031 0.95516 8.3125 0.980183Z" fill="currentColor"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="pv-composer-foot">纸间动效只改变动效与表面，不改变 DSH 的功能与数据。</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../src/runtime.js"></script>
+  <script src="./preview.js"></script>
+</body>
+</html>

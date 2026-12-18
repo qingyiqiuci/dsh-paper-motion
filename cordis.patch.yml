@@ -1,0 +1,5 @@
+# Paper Motion bundle layer: inserts the motion plugin row.
+# The row id stays stable so profile patches and re-adds can target it.
+- insert:
+    - id: chameleon-motion
+      name: '@chameleon/dsh-plugin-motion'

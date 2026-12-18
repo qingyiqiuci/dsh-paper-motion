@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DSH Motion — answer focus harness</title>
+<link rel="stylesheet" href="../src/motion.css">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #fcfcfb; color: #0b0b0b; font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  #app { display: flex; height: 100vh; background: #fcfcfb; }
+  #side { width: 248px; flex: none; background: #f9f9f7; border-right: 1px solid rgba(64,52,36,.12); padding: 18px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .brand { font-weight: 650; font-size: 16px; padding: 2px 6px 12px; letter-spacing: -.2px; }
+  .newchat { border: 1px solid rgba(64,52,36,.16); border-radius: 10px; background: #fff; padding: 8px 10px; color: #3e3b36; margin-bottom: 8px; }
+  .side-label { font-size: 11px; color: #898781; padding: 10px 6px 2px; }
+  .side-row { padding: 8px 9px; border-radius: 9px; color: #4a4742; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side-row.active { background: #e1e1df; color: #262421; }
+  #main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  #topbar { height: 64px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 30px; border-bottom: 1px solid rgba(64,52,36,.08); background: #fcfcfb; z-index: 3; }
+  #topbar .title { font-weight: 650; font-size: 15px; }
+  #topbar .pill { margin-left: auto; font-size: 11px; color: #77736d; border: 1px solid rgba(64,52,36,.12); border-radius: 999px; padding: 3px 8px; }
+  #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  #scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; background: #fcfcfb; }
+  #scroller::-webkit-scrollbar { display: none; }
+  #flow { width: min(940px, calc(100% - 120px)); margin: 0 auto; padding: 26px 0 170px; display: flex; flex-direction: column; gap: 14px; }
+  .u-row { display: flex; justify-content: flex-end; }
+  .u-bubble { background: #f0f0ef; color: #0b0b0b; border-radius: 16px; padding: 10px 14px; max-width: 72%; line-height: 1.55; white-space: pre-wrap; }
+  .u-meta { text-align: right; color: #898781; font-size: 11px; margin-top: -6px; }
+  .turn-process { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 2px; }
+  .process-group { color: #77736d; font-size: 13px; display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
+  .process-group i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #b5b1aa; position: relative; }
+  .process-group i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 4px; height: 4px; border-radius: 50%; background: #b5b1aa; }
+  .tool-row { display: flex; align-items: center; gap: 9px; color: #5e5a54; font-size: 13px; padding: 8px 10px; margin-left: 4px; border-left: 2px solid rgba(64,52,36,.12); background: linear-gradient(90deg, rgba(64,52,36,.03), transparent 70%); border-radius: 0 8px 8px 0; }
+  .tool-row b { font-weight: 600; color: #3c3934; }
+  .tool-row .ok { margin-left: auto; color: #7e9b78; font-size: 12px; }
+  .answer { display: flex; flex-direction: column; gap: 14px; color: #1d1c1a; font-size: 15px; line-height: 1.72; }
+  .answer h2 { margin: 0 0 2px; font-size: 20px; line-height: 1.35; letter-spacing: -.2px; }
+  .answer h3 { margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
+  .answer p { margin: 0; }
+  .answer ul { margin: 0; padding-left: 21px; display: flex; flex-direction: column; gap: 7px; }
+  .answer li::marker { color: #c6613f; }
+  .answer code { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f3f1ec; padding: 1px 5px; border-radius: 5px; color: #5b4c3f; }
+  .answer blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid #e3b6a2; background: #fbf7f3; color: #5a5148; border-radius: 0 8px 8px 0; }
+  .turn-tail { display: flex; align-items: center; gap: 10px; color: #98948d; font-size: 11px; padding-top: 4px; }
+  .turn-tail .dot { width: 5px; height: 5px; border-radius: 50%; background: #d97757; }
+  .composer-seat { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; display: flex; align-items: center; justify-content: center; padding: 14px 0 16px; background: linear-gradient(180deg, rgba(252,252,251,0), #fcfcfb 26%); pointer-events: none; z-index: 4; }
+  .composer-card { pointer-events: auto; width: min(1080px, calc(100% - 120px)); border: 1px solid rgba(64,52,36,.14); border-radius: 20px; background: #fff; box-shadow: 0 10px 28px -18px rgba(54,42,30,.26), 0 2px 7px rgba(54,42,30,.05); padding: 13px 14px 10px 20px; display: flex; flex-direction: column; gap: 9px; }
+  .composer-card[data-dshm-focused] { border-color: rgba(217,119,87,.4); }
+  #editor { min-height: 23px; outline: none; font-size: 14px; line-height: 23px; color: #262421; }
+  #editor:empty::before { content: "发消息或创建任务，/ 调用指令，@ 文件或对话"; color: #9b9790; }
+  .composer-tools { display: flex; align-items: center; gap: 10px; color: #7d7972; font-size: 12px; }
+  .round-btn { width: 28px; height: 28px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; background: #f4f2ee; color: #5c5852; padding: 0; }
+  .round-btn.primary { margin-left: auto; width: 34px; height: 34px; background: #d97757; color: #fff; }
+  .round-btn.primary[data-dshm-send-state="stop"] { background: #d97757; }
+  .tool-select { border-radius: 999px; background: #f6f4f0; padding: 5px 10px; color: #5d5953; }
+  .composer-note { color: #96928b; font-size: 12px; margin-left: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">deepseek HARNESS</div>
+    <div class="newchat">＋ 新会话</div>
+    <div class="side-label">工作区</div>
+    <div class="side-row">file st</div>
+    <div class="side-row active">动效讨论 · 发送与阅读节奏</div>
+    <div class="side-row">客户端研究</div>
+    <div class="side-row">长回答排版实验</div>
+    <div class="side-row">工具调用状态</div>
+  </aside>
+  <main id="main">
+    <header id="topbar">
+      <div class="title">动效讨论 · 发送与阅读节奏</div>
+      <div class="pill">标准模式</div>
+      <div class="pill">纸间 · 平衡</div>
+    </header>
+    <div id="stage">
+      <div id="scroller" data-conversation-scroll>
+        <div id="flow" data-chat-flow></div>
+      </div>
+      <div class="composer-seat" id="seat" data-composer-seat data-conversation-region="composer">
+        <div class="composer-card" data-composer-card>
+          <div id="editor" contenteditable="true" role="textbox" aria-label="发消息或创建任务"></div>
+          <div class="composer-tools">
+            <button type="button" class="round-btn" aria-label="添加文件或调用指令">＋</button>
+            <span class="tool-select">完全权限</span>
+            <span class="composer-note">DeepSeek V4.1 Flash</span>
+            <button type="button" class="round-btn primary" id="runBtn" aria-label="发送消息">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.3125 2L3 7.2V4.5L8.3125 2Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../src/runtime.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search)
+  var scenario = params.get('scenario') || 'runAtStart'
+  var mode = params.get('mode') || 'two-thirds'
+  var scroller = document.getElementById('scroller')
+  var flow = document.getElementById('flow')
+  var editor = document.getElementById('editor')
+  var runBtn = document.getElementById('runBtn')
+  var seat = document.getElementById('seat')
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag)
+    if (cls) n.className = cls
+    if (text != null) n.textContent = text
+    return n
+  }
+  function append(fragment) { flow.appendChild(fragment) }
+  function userRow(text) {
+    var r = el('div', 'u-row')
+    r.setAttribute('data-chat-flow-key', 'user-' + Math.random().toString(36).slice(2, 8))
+    r.setAttribute('data-chat-flow-kind', 'user')
+    var b = el('div', 'u-bubble', text)
+    b.setAttribute('data-message-bubble', '')
+    r.appendChild(b)
+    return r
+  }
+  function seedPrevious() {
+    append(userRow('我想把长回答的阅读节奏再调顺一点，现在每次生成完都要自己往上翻。'))
+    var a = el('div', 'answer')
+    a.setAttribute('data-chat-flow-kind', 'assistant-step')
+    a.setAttribute('data-chat-group-part', 'response')
+    a.innerHTML =
+      '<h2>先把阅读的“起点”固定下来</h2>' +
+      '<p>长回答生成时，界面会一直跟随最底部；这对等待过程是合适的，但结束那一刻，段落顶部已经滚出视野。</p>' +
+      '<p>可以在模型停下后，把最终回答的标题带回一个固定的阅读线，让上面的执行过程留在背景里，正文从标题开始展开。</p>' +
+      '<ul><li>回答越长，越需要明确的起读位置。</li><li>过程记录保留在视口上方，随时可以回看。</li><li>用户一旦自己滚动，就立即交还控制权。</li></ul>'
+    append(a)
+    append(el('div', 'turn-tail', '用量 128K tok · 已送达'))
+  }
+
+  function buildProcess(rows) {
+    var wrap = el('div', 'turn-process')
+    wrap.id = 'liveProcess'
+    wrap.innerHTML = '<div class="process-group"><i></i><span>已读取上下文，正在分析回答结构</span></div>'
+    var labels = [
+      ['读取', 'src/runtime.js · 滚动控制与惯性弹簧'],
+      ['检索', 'scroll → reading position 相关实现'],
+      ['计划', '拆分为滚动目标、停顿时机、用户接管三部分'],
+      ['编辑', 'tools/focus-harness.html · 增加长回答布局'],
+      ['运行', 'node tools/test-focus.mjs --scenario reading'],
+      ['校验', '回答顶部位置 / 工具区比例 / 用户接管'],
+      ['整理', '对比 2/3 与 1/2 两种阅读构图'],
+    ]
+    for (var i = 0; i < (rows || labels.length); i++) {
+      var l = labels[i % labels.length]
+      var row = el('div', 'tool-row')
+      row.innerHTML = '<b>' + l[0] + '</b><span>' + l[1] + '</span><span class="ok">完成</span>'
+      wrap.appendChild(row)
+    }
+    return wrap
+  }
+
+  function buildAnswer() {
+    var a = el('div', 'answer')
+    a.id = 'finalAnswer'
+    a.setAttribute('data-chat-flow-kind', 'assistant-step')
+    a.setAttribute('data-chat-group-part', 'response')
+    a.setAttribute('data-chat-turn', '25')
+    a.innerHTML =
+      '<h2>长回答读起来累，先看它是从哪儿开始的</h2>' +
+      '<p>一轮回答真正结束以后，底部跟随已经完成了它的任务：它让等待的人一直看到最新进度，但在最后一帧，它也把整段长文最上面的标题留在了视口之外。</p>' +
+      '<p>更自然的结束方式，是让最终回答先“落”到一个固定的阅读线上。上面的工具流程仍然留在视野里，充当这段回答的出处；下面则留给正文，读者不用先往回滚一屏，才知道这一轮最后得出了什么。</p>' +
+      '<h3>两种构图</h3>' +
+      '<ul>' +
+      '<li><b>回答占下三分之二：</b>标题落在视口上沿往下约三分之一处。上面保留一层过程记录，下面正好容纳标题、开场和第一组要点；正文获得最多展示面积，适合长回答。</li>' +
+      '<li><b>上下各占一半：</b>标题落在正中，过程与正文等量。它更对称，也能看到更多执行细节，但留给回答开头的空间更少，长标题或引言容易在底部被截断。</li>' +
+      '</ul>' +
+      '<blockquote>阅读位置不是滚动到底，而是让答案的起点恰好出现在视线习惯落下的地方。</blockquote>' +
+      '<h3>实机上要注意的细节</h3>' +
+      '<p>第一，<b>等真正的空闲再移动</b>。DSH 在收尾时会折叠过程分组，如果这时就计算位置，布局还在变化，落点会偏。等到发送按钮从停止方块变回箭头、折叠动作结束，再读取最终像素位置。</p>' +
+      '<p>第二，<b>用户滚动优先</b>。自动定位只在一次 “发送 → 回答完成” 的过程里触发一次。期间只要滚轮、触摸、翻页键或停止按钮介入，这次定位就取消，绝不把用户从正在读的段落里拽走。</p>' +
+      '<p>第三，<b>移动本身要像纸滑过去</b>。几像素的尾部跟随可以用较硬的弹簧，跨越一两千像素的整段定位则需要更软的临界阻尼：起步能看清方向，中段连续，落下时没有回弹。整段位移只改 <code>scrollTop</code>，不遮罩、不缩放正文。</p>' +
+      '<h3>落到哪里</h3>' +
+      '<p>对于普通的工具调用轮次，过程区通常由若干条折叠摘要组成，高度会随调用数量变化；但阅读线不应该跟着它漂移。无论这一轮用了三次还是三十次工具，最终回答的顶部都落在同一个位置，读者每轮结束时都能形成稳定的预期。</p>' +
+      '<p>如果回答比视口短，定位后正文会完整显示在阅读线下方；如果上方根本没有足够的历史可滚，浏览器会自然夹在顶部。两种边界都不需要额外处理。</p>' +
+      '<h3>这一版的结论</h3>' +
+      '<p>把回答标题落在上方三分之一处，让正文占据下面的三分之二，过程摘要留在上半部作为参照。这样既不丢掉“它是怎么做出来的”，也把真正要读的内容放在了最舒服的位置。</p>'
+    return a
+  }
+
+  seedPrevious()
+  append(userRow('模型回答完一轮后，希望自动回到回答文本的顶部：要么占下面 2/3，要么上下各一半。'))
+  var processWrap = buildProcess(7)
+  append(processWrap)
+
+  // Initial scroll state mirrors DSH while running: pinned to the newest output.
+  scroller.scrollTop = scroller.scrollHeight
+
+  // Each scenario navigation gets a fresh preference store; an "off" test
+  // must not leak its saved pref into the next opened page.
+  var memStore = {}
+  var rt = window.DshMotionRuntime.createRuntime({
+    storage: {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null },
+      setItem: function (k, v) { memStore[k] = String(v) },
+    },
+  })
+  window.__DSH_MOTION__ = rt
+  rt._internal.setTurnFocusMode(mode)
+
+  function setArrow() {
+    runBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.3125 2L3 7.2V4.5L8.3125 2Z" fill="currentColor"/></svg>'
+    runBtn.setAttribute('aria-label', '发送消息')
+  }
+  function setStop() {
+    runBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor"></rect></svg>'
+    runBtn.setAttribute('aria-label', '停止生成')
+  }
+
+  if (scenario !== 'idle') setStop()
+  if (scenario === 'send' || scenario === 'fast') {
+    setArrow()
+    rt.start()
+    // Runtime is idle at boot; simulate the real send capture, then running.
+    window.__beginSend = function () {
+      editor.innerText = '请继续'
+      editor.focus()
+      runBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse' }))
+      runBtn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse' }))
+      if (scenario !== 'fast') setStop()
+      else {
+        // Even in the fast test, flip to stop then immediately back in the
+        // same task: MutationObserver never observes a running frame.
+        setStop(); setArrow()
+      }
+      scroller.scrollTop = scroller.scrollHeight
+    }
+  } else {
+    rt.start()
+  }
+
+  if (scenario === 'off') rt.setPrefs({ enabled: false })
+
+  window.__completeTurn = function (opts) {
+    opts = opts || {}
+    var finish = function () {
+      if (opts.foldDelay) {
+        flow.setAttribute('data-input-fold', '')
+        setTimeout(function () { flow.removeAttribute('data-input-fold') }, opts.foldDelay)
+      }
+      // DSH retains a compact process summary; shrink the harness block a bit
+      // during completion so the focus computation must run after layout settles.
+      var rows = processWrap.querySelectorAll('.tool-row')
+      for (var i = 0; i < rows.length; i++) {
+        if (i >= 4) rows[i].style.display = 'none'
+      }
+      processWrap.style.opacity = '0.86'
+      setArrow()
+      var answer = buildAnswer()
+      flow.appendChild(answer)
+      var tail = el('div', 'turn-tail')
+      tail.innerHTML = '<span class="dot"></span><span>本轮完成 · 用量 502K tok</span>'
+      flow.appendChild(tail)
+      scroller.scrollTop = scroller.scrollHeight
+      if (opts.strayAfter) {
+        setTimeout(function () {
+          // A stray DSH tail-follow write landing while answer focus glides.
+          scroller.scrollTop = scroller.scrollHeight
+        }, opts.strayAfter)
+      }
+      window.__completedAt = performance.now()
+    }
+    if (opts.delay) setTimeout(finish, opts.delay)
+    else finish()
+  }
+
+  window.__snapshot = function () {
+    var sr = scroller.getBoundingClientRect()
+    var seatRect = seat.getBoundingClientRect()
+    var ans = document.getElementById('finalAnswer')
+    var ar = ans ? ans.getBoundingClientRect() : null
+    var processRect = processWrap.getBoundingClientRect()
+    var rawTop = scroller.scrollTop
+    return {
+      scrollTop: Math.round(rawTop * 10) / 10,
+      maxTop: Math.round((scroller.scrollHeight - scroller.clientHeight) * 10) / 10,
+      sr: { top: Math.round(sr.top), height: Math.round(sr.height) },
+      seatTop: Math.round(seatRect.top),
+      readingH: Math.round((seatRect.top - sr.top) * 10) / 10,
+      answerTopRel: ar ? Math.round((ar.top - sr.top) * 10) / 10 : null,
+      answerBottomRel: ar ? Math.round((ar.bottom - sr.top) * 10) / 10 : null,
+      answerHeight: ar ? Math.round(ar.height) : null,
+      processTopRel: Math.round((processRect.top - sr.top) * 10) / 10,
+      processBottomRel: Math.round((processRect.bottom - sr.top) * 10) / 10,
+      visibleAnswerPx: ar ? Math.max(0, Math.round((Math.min(ar.bottom, seatRect.top) - Math.max(ar.top, sr.top)))) : null,
+      visibleProcessPx: Math.max(0, Math.round((Math.min(processRect.bottom, seatRect.top) - Math.max(processRect.top, sr.top)))),
+      state: rt.getState(),
+      focus: rt._internal.getTurnFocus(),
+      glide: rt._internal.getScrollGlide(),
+    }
+  }
+})()
+</script>
+</body>
+</html>

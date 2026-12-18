@@ -1,0 +1,25 @@
+{
+  "capturedAt": "2026-12-18T13:49:11.316Z",
+  "viewport": {
+    "width": 1440,
+    "height": 940
+  },
+  "modes": {
+    "two-thirds": {
+      "readingH": 744,
+      "answerTopRel": 248.1,
+      "visibleAnswerPx": 496,
+      "answerShare": 0.667,
+      "processAboveTopRel": 27.4,
+      "processBottomRel": 232.1
+    },
+    "half": {
+      "readingH": 744,
+      "answerTopRel": 372.1,
+      "visibleAnswerPx": 372,
+      "answerShare": 0.5,
+      "processAboveTopRel": 151.4,
+      "processBottomRel": 356.1
+    }
+  }
+}

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN" data-dsh-motion="on" data-dsh-motion-skin="on" data-dsh-motion-intensity="balanced">
+<head>
+  <meta charset="utf-8">
+  <title>DSH media flight harness</title>
+  <link rel="stylesheet" href="../src/motion.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fcfcfb; color: #0b0b0b; font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
+    [data-conversation-scroll] { position: fixed; inset: 0 0 168px 0; overflow: hidden; }
+    #flow { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: 760px; display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+    .flowItem { display: flex; flex-direction: column; align-items: flex-end; }
+    .userStack { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 525px; min-width: 0; }
+    .attachmentRow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 100%; }
+    .gallery { display: flex; flex-wrap: wrap; gap: 10px; max-width: 100%; justify-content: flex-end; align-self: flex-end; }
+    .frame { display: block; padding: 0; margin: 0; overflow: hidden; border: 0.5px solid rgba(11,11,11,.12); border-radius: 16px; background: #f0f0ef; cursor: zoom-in; }
+    .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .userBubble { max-width: 100%; padding: 9px 14px; border-radius: 20px; background: #f0f0ef; color: #0b0b0b; font-size: 15px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .meta { margin-top: 6px; color: #898781; font-size: 12px; }
+    [data-composer-card] { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: 700px; display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 10px; border-radius: 24px; background: #fff; box-shadow: 0 12px 34px -16px rgba(11,11,11,.22), 0 0 0 1px rgba(11,11,11,.06); }
+    .rail { display: flex; align-items: center; gap: 10px; min-height: 0; }
+    .rail:empty { display: none; }
+    .composerThumb { display: block; width: 64px; height: 64px; padding: 0; overflow: hidden; border: 0.5px solid rgba(11,11,11,.12); border-radius: 16px; background: #f0f0ef; }
+    .composerThumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .editorScroll { max-height: 150px; overflow-y: auto; }
+    .editor { min-height: 36px; width: 100%; padding: 4px 8px 0 14px; border: 0; outline: 0; font-size: 15px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .editor p { margin: 0; }
+    .row { display: flex; align-items: center; justify-content: space-between; }
+    .send { width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #c6613f; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div data-conversation-scroll>
+    <div id="flow" data-slot="conversation.chat.flow"></div>
+  </div>
+  <div data-composer-card id="card">
+    <div class="rail" id="rail"></div>
+    <div class="editorScroll">
+      <div class="editor" id="editor" contenteditable="true" role="textbox" aria-label="输入消息"></div>
+    </div>
+    <div class="row">
+      <span></span>
+      <button class="send" id="send" type="button" aria-label="发送">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8.3125 2.75v10.5M3.75 8.5l4.5625-4.5625 4.5625 4.5625" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <script src="../src/runtime.js"></script>
+  <script>
+    const runtime = window.DshMotionRuntime.createRuntime({ storage: null })
+    runtime.start()
+    window.__DSH_MOTION__ = runtime
+
+    const SAMPLE_A = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3b38f"/><stop offset="1" stop-color="#6975c9"/></linearGradient></defs><rect width="480" height="360" fill="url(#g)"/><circle cx="340" cy="110" r="58" fill="#fff" fill-opacity=".8"/><path d="M0 300 Q160 180 320 280 T480 240 V360 H0Z" fill="#2f3a6b" fill-opacity=".65"/></svg>')
+    const SAMPLE_B = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480"><rect width="360" height="480" fill="#5a8f86"/><rect x="52" y="68" width="256" height="300" rx="22" fill="#f4f0df" fill-opacity=".88"/><circle cx="180" cy="188" r="62" fill="#e29a78"/></svg>')
+    let seq = 0
+
+    const editor = document.getElementById('editor')
+    const rail = document.getElementById('rail')
+    const flow = document.getElementById('flow')
+    const send = document.getElementById('send')
+
+    function setDraft(text) {
+      editor.innerHTML = text ? '<p><span data-lexical-text="true">' + text.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span></p>' : '<p><br></p>'
+    }
+    function draftTextRect() {
+      const textNode = editor.querySelector('span')?.firstChild
+      if (!textNode || String(textNode.nodeValue).trim() === '') return null
+      const r = document.createRange()
+      r.selectNodeContents(textNode)
+      const b = r.getBoundingClientRect()
+      return { left: b.left, top: b.top, width: b.width, height: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }
+    }
+    function setRail(srcs) {
+      rail.replaceChildren()
+      for (const src of srcs) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = 'composerThumb'
+        const img = document.createElement('img')
+        img.src = src === 'A' ? SAMPLE_A : src === 'B' ? SAMPLE_B : src
+        img.alt = 'draft image'
+        b.appendChild(img)
+        rail.appendChild(b)
+      }
+    }
+    function railRect() {
+      const img = rail.querySelector('img')
+      if (!img) return null
+      const b = img.getBoundingClientRect()
+      return { left: b.left, top: b.top, width: b.width, height: b.height, cx: b.left + b.width / 2, cy: b.top + b.height / 2 }
+    }
+    function mountUser(opts) {
+      seq += 1
+      const row = document.createElement('div')
+      row.className = 'flowItem'
+      row.setAttribute('data-chat-flow-kind', 'user')
+      row.setAttribute('data-chat-flow-key', 'u-' + seq)
+      const stack = document.createElement('div')
+      stack.className = 'userStack'
+      const srcs = (opts.srcs || []).map((s) => s === 'A' ? SAMPLE_A : s === 'B' ? SAMPLE_B : s)
+      if (srcs.length > 0) {
+        const att = document.createElement('div')
+        att.className = 'attachmentRow'
+        att.setAttribute('data-message-attachments', '')
+        const gallery = document.createElement('div')
+        gallery.className = 'gallery'
+        gallery.setAttribute('data-align', 'end')
+        for (const src of srcs) {
+          const frame = document.createElement('button')
+          frame.type = 'button'
+          frame.className = 'frame'
+          frame.setAttribute('data-variant', 'single')
+          frame.style.width = '240px'
+          frame.style.height = '180px'
+          const img = document.createElement('img')
+          img.src = src
+          img.alt = 'sent image'
+          frame.appendChild(img)
+          gallery.appendChild(frame)
+        }
+        att.appendChild(gallery)
+        stack.appendChild(att)
+      }
+      if (opts.text) {
+        const bubble = document.createElement('div')
+        bubble.className = 'userBubble'
+        bubble.setAttribute('data-message-bubble', '')
+        bubble.setAttribute('data-text-interaction-source', '')
+        bubble.textContent = opts.text
+        stack.appendChild(bubble)
+      }
+      row.appendChild(stack)
+      const meta = document.createElement('div')
+      meta.className = 'meta'
+      meta.textContent = '刚刚 · 已送达'
+      row.appendChild(meta)
+      flow.appendChild(row)
+      return row
+    }
+    function sendGesture() {
+      send.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 7, pointerType: 'mouse' }))
+    }
+
+    window.__media = { SAMPLE_A, SAMPLE_B, setDraft, draftTextRect, setRail, railRect, mountUser, sendGesture, editor, rail, flow, send }
+  </script>
+</body>
+</html>

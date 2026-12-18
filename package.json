@@ -1,0 +1,57 @@
+{
+  "name": "@chameleon/dsh-plugin-motion",
+  "version": "0.1.0",
+  "description": "Paper Motion — Apple-style fluid interaction choreography with Claude's warm-paper aesthetic for DeepSeek Harness.",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "preview/",
+    "tools/",
+    "shots/",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "build.mjs",
+    "install.ps1"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --check src/client.js && node --check src/runtime.js && node --check src/index.js && node --check src/client-entry.js",
+    "test": "node tools/test-client-bundle.mjs && node tools/test-edge.mjs && node tools/test-interrupts.mjs && node tools/test-flight.mjs && node tools/test-media.mjs && node tools/test-focus.mjs && node tools/test-follow.mjs && node tools/test-quality.mjs",
+    "test:client": "node tools/test-client-bundle.mjs",
+    "test:edge": "node tools/test-edge.mjs",
+    "test:interrupts": "node tools/test-interrupts.mjs",
+    "test:flight": "node tools/test-flight.mjs",
+    "test:media": "node tools/test-media.mjs",
+    "test:focus": "node tools/test-focus.mjs",
+    "test:follow": "node tools/test-follow.mjs",
+    "test:quality": "node tools/test-quality.mjs",
+    "shots": "node tools/capture-shots.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "motion",
+    "animation",
+    "design"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  }
+}

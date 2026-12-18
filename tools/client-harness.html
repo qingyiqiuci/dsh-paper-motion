@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>client.js smoke harness</title></head>
+<body>
+  <div data-composer-card>
+    <div contenteditable="true" role="textbox">hello harness</div>
+    <button type="button">
+      <svg viewBox="0 0 16 16"><path d="M8.3125 0.980183C8.66767 1.0531 9.2627 1.43233Z"/></svg>
+    </button>
+  </div>
+  <script>
+    window.__ModuleLoader__ = { load(spec) { window.__loadedSpec = spec } }
+  </script>
+  <script src="../src/client.js"></script>
+</body>
+</html>
