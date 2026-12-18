@@ -16,6 +16,7 @@ try {
       '<button id="microChev" type="button" aria-expanded="false">' +
         '<svg width="16" height="16" data-icon="dsw-icon-chevron-down-outline-regular" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4z"/></svg>' +
       '</button>' +
+      '<nav aria-label="轮次导航"><button id="microRail" data-index="0" type="button" style="transform: translate3d(0px, 40px, 0px);">mark</button></nav>' +
       '<div id="microAnswer" data-chat-flow-kind="assistant-step" data-chat-group-part="response">answer</div>' +
       '<div id="microProcess" data-chat-flow-kind="assistant-step" data-chat-group-part="process">process</div>'
     document.body.appendChild(host)
@@ -36,6 +37,15 @@ try {
     document.getElementById('microProcess').classList.add('dshm-row-enter')
   })()`)
   await delay(40)
+  // DSH's turn-rail virtualizer positions marks with inline transforms; local
+  // motion must never add a transform transition that fights that placement.
+  const rail = await c.evaluate(`(function () {
+    var b = document.getElementById('microRail')
+    var cs = getComputedStyle(b)
+    return { transform: cs.transform, transition: cs.transition }
+  })()`)
+  assert.equal(rail.transform, 'matrix(1, 0, 0, 1, 0, 40)', 'turn rail inline transform was disturbed: ' + rail.transform)
+  assert(!/transform/.test(rail.transition), 'turn rail got a transform transition: ' + rail.transition)
   const names = await c.evaluate(`({
     answer: getComputedStyle(document.getElementById('microAnswer')).animationName,
     process: getComputedStyle(document.getElementById('microProcess')).animationName,
@@ -57,6 +67,7 @@ try {
   console.log('MICRO', JSON.stringify({
     rotated: true,
     restored,
+    rail,
     rowAnimations: names,
     reduced,
   }))
