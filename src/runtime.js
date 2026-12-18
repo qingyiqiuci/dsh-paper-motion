@@ -246,6 +246,7 @@
           lockTailUntil: 0,
           roundBaseEl: null,
           pinDisabled: false,
+          turnNavUntil: 0,
           lastResult: null,
         }
         // While an answer is streaming, its top edge is held on the reading
@@ -384,6 +385,7 @@
       turnFocus.lockTailUntil = 0
       turnFocus.roundBaseEl = null
       turnFocus.pinDisabled = false
+      turnFocus.turnNavUntil = 0
       streamPin.active = false
       streamPin.answer = null
       streamPin.turn = null
@@ -429,6 +431,7 @@
       turnFocus.lockTailUntil = 0
       turnFocus.roundBaseEl = null
       turnFocus.pinDisabled = false
+      turnFocus.turnNavUntil = 0
       stopStreamPin(scrollGlide)
       pending = null
       cancelFlight()
@@ -765,6 +768,26 @@
       var maxTop = Math.max(0, state.scroller.scrollHeight - state.scroller.clientHeight)
       var target = clamp(numeric, 0, maxTop)
       var tailWrite = maxTop > 0 && Math.abs(target - maxTop) <= 1
+      // An explicit turn-rail click on the newest turn can clamp to the live
+      // floor. Allow that navigation write through instead of mistaking it for
+      // stray auto-follow and swallowing it in the detached guard below. If it
+      // lands at the floor, resume bottom-follow for this turn just like the
+      // back-to-bottom button (and skip the completion jump).
+      if (turnFocus.turnNavUntil && now <= turnFocus.turnNavUntil) {
+        turnFocus.turnNavUntil = 0
+        if (tailWrite) {
+          turnFocus.userDetached = false
+          turnFocus.lockTailUntil = 0
+          turnFocus.focusUntil = 0
+          turnFocus.focusing = false
+          if (turnFocus.running || isTurnRunning()) {
+            turnFocus.pinDisabled = true
+          } else {
+            turnFocus.pinDisabled = false
+            turnFocus.doneForRun = true
+          }
+        }
+      }
       // The reader has taken over this turn (wheel / touch / scrollbar / keys).
       // Swallow DSH's trailing auto-follow writes instead of letting them pull
       // the viewport back to the bottom after the reader scrolled away.
@@ -1862,6 +1885,7 @@
       turnFocus.focusUntil = 0
       turnFocus.lockTailUntil = 0
       turnFocus.focusing = false
+      turnFocus.turnNavUntil = 0
     }
 
     function onDocumentClick(event) {
@@ -1872,6 +1896,10 @@
         // cannot drag the reader back to the answer's reading line.
         releaseAutoScrollForUser()
         turnFocus.userDetached = true
+        // Loaded turn navigation writes scrollTop synchronously inside DSH's
+        // click handler; let that one write through even when its clamped
+        // target happens to be the live floor.
+        turnFocus.turnNavUntil = nowMs() + 500
         return
       }
       if (!returnToBottomControlFrom(event.target)) return

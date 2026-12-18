@@ -30,7 +30,7 @@
   </div>
 </div>
 <button id="toBottom" class="V4vHZW_toBottom" aria-label="回到底部" style="position:absolute;right:20px;bottom:150px;z-index:5;width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#fff;">↓</button>
-<nav aria-label="轮次导航" style="position:absolute;right:70px;bottom:150px;z-index:5;"><button id="turnNav" data-index="0" aria-label="跳转到第 1 轮" style="width:28px;height:28px;">1</button></nav>
+<nav aria-label="轮次导航" style="position:absolute;right:70px;bottom:150px;z-index:5;"><button id="turnNav" data-index="0" aria-label="跳转到第 1 轮" style="width:28px;height:28px;">1</button><button id="turnNavLatest" data-index="1" aria-label="跳转到第 2 轮" style="width:28px;height:28px;">2</button></nav>
 <script src="../src/runtime.js"></script>
 <script>
 (function () {
@@ -143,6 +143,12 @@
     // Mirrors DSH navigation.scrollToTurn -> viewport.write().
     scroller.scrollTop = 180
     publish('turnNavClick')
+  })
+  document.getElementById('turnNavLatest').addEventListener('click', function () {
+    // Mirrors DSH navigating to the newest turn: its anchor target clamps to
+    // the live floor, which can look like an auto tail-follow write.
+    scroller.scrollTop = scroller.scrollHeight
+    publish('turnNavLatestClick')
   })
 
   // Appends one streamed paragraph and runs DSH's content-commit path: it only

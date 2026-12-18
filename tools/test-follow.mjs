@@ -389,6 +389,59 @@ try {
     userDetached: navDone.turnFocus.userDetached,
     lastResult: navDone.turnFocus.lastResult,
   }))
+
+  // Clicking the newest turn in the rail clamps to the live floor. It must not
+  // be swallowed as a stray tail-follow write while the reader is detached.
+  await c.navigate(harness)
+  await delay(250)
+  await c.evaluate(`window.__setSampleMs(80)`)
+  await c.evaluate(`(function () {
+    var n = 0
+    var timer = setInterval(function () {
+      window.__streamChunk('第 ' + (++n) + ' 条：用于验证点击最近一轮导航时，即使目标被夹到底部也不能被吞掉。'.repeat(2))
+      if (n >= 12) clearInterval(timer)
+    }, 80)
+  })()`)
+  await delay(1500)
+  await c.evaluate(`(function () {
+    document.getElementById('flow').dispatchEvent(new WheelEvent('wheel', { deltaY: -130, bubbles: true, cancelable: true }))
+    var s = document.getElementById('scroller')
+    var d = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop')
+    d.set.call(s, Math.max(0, d.get.call(s) - 140))
+    s.dispatchEvent(new Event('scroll'))
+  })()`)
+  await delay(700)
+  const latestDetached = await snap()
+  assert.equal(latestDetached.turnFocus.userDetached, true)
+  await c.evaluate(`document.getElementById('turnNavLatest').click()`)
+  await delay(800)
+  const latestNav = await snap()
+  assert.equal(latestNav.turnFocus.userDetached, false, 'newest-turn navigation stayed detached')
+  assert.equal(latestNav.turnFocus.pinDisabled, true, 'newest-turn navigation did not switch to bottom-follow')
+  assert(Math.abs(latestNav.raw - latestNav.floor) <= 2.5, 'newest-turn navigation did not reach the tail: ' + latestNav.raw + ' vs ' + latestNav.floor)
+  await c.evaluate(`(function () {
+    window.__streamChunk('第 13 条：最近一轮导航后继续流式输出，应继续跟随最新到底部，而不是停在旧位置。')
+    var s = document.getElementById('scroller')
+    s.scrollTop = s.scrollHeight
+  })()`)
+  await delay(500)
+  const latestChunk = await snap()
+  assert(Math.abs(latestChunk.raw - latestChunk.floor) <= 2.5, 'newest-turn navigation did not keep following after more output: ' + latestChunk.raw + ' vs ' + latestChunk.floor)
+  await c.evaluate('window.__completeStream()')
+  await delay(850)
+  const latestDone = await snap()
+  assert(Math.abs(latestDone.raw - latestDone.floor) <= 2.5, 'completion moved the view after newest-turn navigation')
+  assert.equal(latestDone.turnFocus.lastResult, null)
+  console.log('TURN-RAIL-LATEST', JSON.stringify({
+    detachedRaw: latestDetached.raw,
+    navigatedRaw: latestNav.raw,
+    navigatedFloor: latestNav.floor,
+    rawAfterChunk: latestChunk.raw,
+    chunkFloor: latestChunk.floor,
+    rawAfterComplete: latestDone.raw,
+    doneFloor: latestDone.floor,
+    lastResult: latestDone.turnFocus.lastResult,
+  }))
   console.log('FOLLOW OK')
 } finally {
   await c.close()
