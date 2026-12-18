@@ -45,27 +45,14 @@
 
 ## 安装与预览
 
-```powershell
-# 在项目目录执行；可用 -ProfileDir 指定 DSH profile，或设置 DSH_PROFILE_DIR
-pwsh -NoProfile -File .\install.ps1
-```
-
-安装后重启 DSH 桌面端（或在宿主重扫插件后刷新窗口）。卸载：
-
-```powershell
-pwsh -NoProfile -File .\install.ps1 -Remove
-```
+项目附带安装脚本 `install.ps1`（Windows）：自动探测或手动指定 DSH profile，把本插件加入 profile 的依赖与 bundle，并支持一键卸载还原。也可以手动把本包加入 DSH profile 的 `dependencies` 和 `dsh.profile.bundles`。安装后重启 DSH 桌面端生效。
 
 不想先动 DSH，可以直接打开 `preview/index.html` 体验发送飞行、力度切换、深浅色和暖纸开关。
 
 ## 环境与测试
 
 - 在 **DSH 0.3.0-rc.2 桌面端（Windows）** 上验证；DSH 升级后若内部 DOM 结构变化，部分功能可能自动降级。
-- 自动化回归需要本机 Chrome/Edge，零额外依赖：
-
-```powershell
-npm test
-```
+- 仓库附带基于本机 Chrome/Edge 的自动化回归测试（`npm test`），覆盖发送飞行、图片消息、完成定位、流式固定、回到底部与轮次导航等场景。
 
 ## 当前不包含
 
