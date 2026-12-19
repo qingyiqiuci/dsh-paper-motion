@@ -338,15 +338,14 @@ html[data-dsh-motion="on"] [data-dshm-send].dshm-send-morph svg {
 
 html[data-dsh-motion="on"] :is([data-row-key^="session:"], [data-row-key^="workspace:"]) {
   transition:
-    background-color 220ms ease,
-    transform 240ms var(--dshm-ease-out),
+    background-color 180ms ease,
     opacity 100ms ease;
 }
 
 /* --------------------------------------------------------------------------
    5b. Local micro-interactions
    Small, local responses on DSH's own controls: disclosure chevrons, the
-   back-to-bottom button, list rows and newly mounted rows.
+   back-to-bottom button and newly mounted rows.
    Everything is transform/opacity only and disabled under reduced motion.
    -------------------------------------------------------------------------- */
 
@@ -378,18 +377,10 @@ html[data-dsh-motion="on"] button[class*="_toBottom"] {
     transform: translateY(-2px);
   }
 
-  html[data-dsh-motion="on"] :is([data-row-key^="session:"], [data-row-key^="workspace:"]):hover {
-    transform: translateX(1.5px);
-  }
 }
 
 html[data-dsh-motion="on"] button[class*="_toBottom"]:active {
   transform: translateY(0) scale(0.94);
-  transition-duration: 80ms;
-}
-
-html[data-dsh-motion="on"] :is([data-row-key^="session:"], [data-row-key^="workspace:"]):active {
-  transform: translateX(1.5px) scale(0.992);
   transition-duration: 80ms;
 }
 
@@ -406,42 +397,6 @@ html[data-dsh-motion="on"] :is([role="tab"], [role="option"], [role="menuitem"])
 html[data-dsh-motion="on"] :is([role="tab"], [role="option"], [role="menuitem"]):active {
   transform: scale(0.985);
   transition-duration: 70ms;
-}
-
-/* Newly mounted assistant / tool / process rows ease in from below. The
- * runtime adds this class only to freshly inserted conversation rows for one
- * short pass; outgoing user bubbles keep the dedicated composer flight. */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-dsh-motion="on"] .dshm-row-enter {
-    animation: dshm-row-fade 260ms var(--dshm-ease-out) both;
-  }
-
-  html[data-dsh-motion="on"] .dshm-row-enter:not([data-chat-group-part="response"]) {
-    animation-name: dshm-row-in;
-  }
-}
-
-@keyframes dshm-row-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes dshm-row-in {
-  from {
-    opacity: 0;
-    translate: 0 4px;
-  }
-  55% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
 }
 
 /* Claude's quiet depth on dialogs: a soft warm shadow, no hard rule. */
@@ -628,10 +583,6 @@ html[data-dsh-motion-skin="on"] [role="dialog"] {
   html[data-dsh-motion] :is([role="tab"], [role="option"], [role="menuitem"]) {
     transform: none !important;
     transition: none !important;
-  }
-
-  html[data-dsh-motion] .dshm-row-enter {
-    animation: none !important;
   }
 
 }

@@ -247,6 +247,9 @@
           roundBaseEl: null,
           pinDisabled: false,
           turnNavUntil: 0,
+          suppressAutoUntil: 0,
+          answerDirty: true,
+          lastPinTurnCheckAt: 0,
           lastResult: null,
         }
         // While an answer is streaming, its top edge is held on the reading
@@ -386,6 +389,7 @@
       turnFocus.roundBaseEl = null
       turnFocus.pinDisabled = false
       turnFocus.turnNavUntil = 0
+      turnFocus.suppressAutoUntil = 0
       streamPin.active = false
       streamPin.answer = null
       streamPin.turn = null
@@ -432,6 +436,7 @@
       turnFocus.roundBaseEl = null
       turnFocus.pinDisabled = false
       turnFocus.turnNavUntil = 0
+      turnFocus.suppressAutoUntil = 0
       stopStreamPin(scrollGlide)
       pending = null
       cancelFlight()
@@ -662,7 +667,8 @@
 
     function scrollGlideBusy(state) {
       if (!motionActive()) return true
-      if (nowMs() < state.nativeSmoothUntil) return true
+      var now = nowMs()
+      if (now < state.nativeSmoothUntil) return true
       var scroller = state.scroller
       try {
         // DSH disables scroll anchoring while its own fold choreography runs,
@@ -675,7 +681,19 @@
           var col = state.observed[i]
           if (col && col.isConnected && col.hasAttribute('data-input-fold')) return true
         }
-        if (scroller.querySelector('[data-input-fold], [data-chat-motion="collapse"], [data-chat-motion="reveal"]')) return true
+        // The full-document fold scan is expensive (this runs on every glide
+        // frame and every DSH scrollTop write). Only run it during a short
+        // window after fold-related attributes are observed, throttled to
+        // ~12 scans/s; the column checks above stay immediate.
+        if (now < (state.foldCheckUntil || 0)) {
+          if (!state.lastFoldScanAt || now - state.lastFoldScanAt >= 80) {
+            state.lastFoldScanAt = now
+            state.foldActive = !!scroller.querySelector('[data-input-fold], [data-chat-motion="collapse"], [data-chat-motion="reveal"]')
+          }
+          if (state.foldActive) return true
+        } else if (state.foldActive) {
+          state.foldActive = false
+        }
       } catch (_) { /* noop */ }
       return false
     }
@@ -760,6 +778,18 @@
       if (state.disposed) return false
       var now = nowMs()
       var actual = scrollRawTop(state)
+      // Conversation switch: let DSH restore the new transcript's scroll
+      // position natively instead of easing a full-page travel. Smooth follow
+      // resumes on its own once the switch window has passed.
+      if (now < turnFocus.suppressAutoUntil) {
+        state.glide = null
+        releaseVirtualTop(state)
+        var nativeMax = Math.max(0, state.scroller.scrollHeight - state.scroller.clientHeight)
+        state.lastTop = clamp(numeric, 0, nativeMax)
+        state.lastRawMoveAt = -1e9
+        state.lastUserAt = now
+        return false
+      }
       if (state.userPointer || scrollGlideBusy(state)) {
         state.glide = null
         releaseVirtualTop(state)
@@ -804,6 +834,23 @@
           flashVirtualTop(state, target)
           return true
         }
+      }
+      // Running thinking/process phase: DSH rewrites the floor on every new
+      // line. Smoothing each write turns one native jump into dozens of
+      // scrollTop writes per second, and every write runs DSH's own onScroll /
+      // layout work. On displays where that drops frames, match native DSH
+      // here: land immediately. One-shot polish (answer reading-line glide,
+      // idle following, user-initiated back-to-bottom) still runs below.
+      if (tailWrite && !turnFocus.userDetached && !turnFocus.doneForRun && !streamPin.active &&
+          !(state.glide && state.glide.stream) &&
+          (turnFocus.running || isTurnRunning())) {
+        if (state.glide) {
+          state.glide = null
+          releaseVirtualTop(state)
+        }
+        state.lastTop = target
+        state.lastRawMoveAt = -1e9
+        return false
       }
       // A goal-driven continuation (or a very fast user send) can write its
       // first tail-follow before the MutationObserver reports the Stop button.
@@ -902,6 +949,9 @@
         lastUserAt: -1e9,
         lastRawMoveAt: -1e9,
         userPointer: false,
+        foldCheckUntil: nowMs() + 400,
+        lastFoldScanAt: 0,
+        foldActive: false,
         disposed: false,
       }
       // Intercept DSH's programmatic scrollTop writes at the source. Keeping
@@ -1062,6 +1112,8 @@
       turnFocus.armed = true
       turnFocus.doneForRun = false
       turnFocus.userDetached = false
+      turnFocus.answerDirty = true
+      turnFocus.lastPinTurnCheckAt = 0
       turnFocus.attempts = 0
       turnFocus.focusing = false
       turnFocus.focusUntil = 0
@@ -1112,21 +1164,32 @@
 
     function findAnswerFocusBlock(scroller) {
       var answers = scroller.querySelectorAll('[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"]')
-      var best = null
-      var bestTurn = -Infinity
+      var count = answers.length
+      if (count === 0) return null
+      var candidates = []
       for (var i = 0; i < answers.length; i++) {
         var el = answers[i]
         if (el.closest && el.closest('.dshm-layer')) continue
         if (el.closest && el.closest('[data-turn-process-hidden="true"]')) continue
-        var rect = el.getBoundingClientRect()
-        if (rect.width < 80 || rect.height < 8) continue
         var turn = Number(el.getAttribute('data-chat-turn'))
         if (!isFinite(turn)) turn = i
-        // Latest model turn wins; within one turn, the first response block
-        // is where the answer text visually begins.
-        if (turn > bestTurn) { best = el; bestTurn = turn }
+        candidates.push({ el: el, turn: turn, order: i })
       }
-      return best
+      if (candidates.length === 0) return null
+      // Latest visible model turn wins; within one turn, the first response
+      // block in DOM order is where the answer text visually begins. Sort
+      // first and only run getBoundingClientRect() from the newest turn down:
+      // checking every historical answer (the old loop did) forced dozens of
+      // layout reads on every streaming refresh.
+      candidates.sort(function (a, b) {
+        if (b.turn !== a.turn) return b.turn - a.turn
+        return a.order - b.order
+      })
+      for (var c = 0; c < candidates.length; c++) {
+        var rect = candidates[c].el.getBoundingClientRect()
+        if (rect.width >= 80 && rect.height >= 8) return candidates[c].el
+      }
+      return null
     }
 
     function measureTurnGeometry(scroller, answer, state) {
@@ -1200,17 +1263,24 @@
       stopStreamPin(scrollGlide)
       var scroller = findConversationScroller(null)
       turnFocus.roundBaseEl = scroller ? findAnswerFocusBlock(scroller) : null
+      turnFocus.answerDirty = true
+      turnFocus.lastPinTurnCheckAt = 0
       turnFocus.lockTailUntil = 0
       turnFocus.pinDisabled = false
     }
 
-    function pinStreamingAnswer(state, tailValue) {
+    function pinStreamingAnswer(state, tailValue, knownAnswer) {
       if (!state || !state.scroller || !state.scroller.isConnected) return false
       if (!turnFocus.armed || turnFocus.doneForRun || turnFocus.userDetached) return false
       if (turnFocus.pinDisabled) return false
+      if (nowMs() < turnFocus.suppressAutoUntil) return false
       if (state.userPointer || scrollGlideBusy(state)) return false
       var scroller = state.scroller
-      var answer = findAnswerFocusBlock(scroller)
+      var answer = knownAnswer || null
+      if (!answer) {
+        answer = findAnswerFocusBlock(scroller)
+        turnFocus.answerDirty = false
+      }
       if (!answer) {
         if (streamPin.active) stopStreamPin(state)
         return false
@@ -1225,15 +1295,19 @@
         streamPin.answer = answer
         streamPin.turn = answerTurn
       } else if (streamPin.active && streamPin.answer === answer) {
-        var currentTurn = latestChatTurn(scroller)
-        var pinnedTurn = Number(streamPin.turn)
-        if (currentTurn != null && isFinite(pinnedTurn) && currentTurn > pinnedTurn) {
-          var oldAnswer = streamPin.answer
-          var oldTurn = streamPin.turn
-          stopStreamPin(state)
-          turnFocus.roundBaseEl = oldAnswer
-          turnFocus.roundBaseTurn = oldTurn
-          return false
+        var turnNow = nowMs()
+        if (turnNow - (turnFocus.lastPinTurnCheckAt || 0) >= 300) {
+          turnFocus.lastPinTurnCheckAt = turnNow
+          var currentTurn = latestChatTurn(scroller)
+          var pinnedTurn = Number(streamPin.turn)
+          if (currentTurn != null && isFinite(pinnedTurn) && currentTurn > pinnedTurn) {
+            var oldAnswer = streamPin.answer
+            var oldTurn = streamPin.turn
+            stopStreamPin(state)
+            turnFocus.roundBaseEl = oldAnswer
+            turnFocus.roundBaseTurn = oldTurn
+            return false
+          }
         }
       }
 
@@ -1276,6 +1350,7 @@
     function refreshStreamPin() {
       if (!turnFocus.armed || turnFocus.doneForRun || turnFocus.userDetached) return
       if (turnFocus.pinDisabled) return
+      if (nowMs() < turnFocus.suppressAutoUntil) return
       if (!streamPin.active && !turnFocus.running) return
       var state = scrollGlide
       if (!state || state.disposed || !state.scroller || !state.scroller.isConnected) return
@@ -1284,7 +1359,16 @@
         stopStreamPin(state)
         return
       }
-      pinStreamingAnswer(state, null)
+      var known = null
+      if (streamPin.active) {
+        if (!turnFocus.answerDirty) known = streamPin.answer
+      } else if (!turnFocus.answerDirty && turnFocus.roundBaseEl && turnFocus.roundBaseEl.isConnected) {
+        // Process / thinking phase: the baseline answer is still the newest
+        // response block. Nothing to measure or pin until a new response row
+        // mounts (which marks answerDirty from the mutation observer).
+        return
+      }
+      pinStreamingAnswer(state, null, known)
     }
 
     function runTurnFocus(reason) {
@@ -1403,10 +1487,18 @@
       }
     }
 
-    function pumpTurnFocus(changed) {
+    function pumpTurnFocus(changed, urgent) {
       if (!started || disposed || !prefs.enabled) return
       var now = nowMs()
       if (changed) turnFocus.lastActivityAt = now
+      // While a turn is already running, transcript-only mutations arrive at
+      // token / thinking-line frequency. Polling the Stop button and refreshing
+      // pin geometry at that rate is wasted work; composer changes (Stop <->
+      // send swap) are marked urgent and still processed immediately.
+      if (turnFocus.running && !turnFocus.doneForRun && !urgent) {
+        if (now - (turnFocus.lastPumpAt || 0) < 100) return
+      }
+      turnFocus.lastPumpAt = now
       var running = isTurnRunning()
       if (running) {
         if (!turnFocus.running || turnFocus.doneForRun) {
@@ -1465,6 +1557,16 @@
         return
       }
       var now = nowMs()
+      // Tail-follow during a running turn can retarget continuously as process
+      // lines / tokens arrive. Paint that smoothing at ~30fps: every written
+      // scrollTop fires DSH's own scroll listeners and layout reads, so halving
+      // those writes leaves the main thread free for React to keep 60fps.
+      if (state.glide && state.glide.hold && !state.glide.focus && !state.glide.stream &&
+          now - (state.glide.lastPaintAt || 0) < 28 &&
+          (turnFocus.running || isTurnRunning())) {
+        scheduleScrollTick(state)
+        return
+      }
       var actual = scrollRawTop(state)
       if (scrollGlideBusy(state)) {
         // Native smooth scroll / DSH fold choreography is already in charge.
@@ -1496,6 +1598,7 @@
           }
           state.lastTop = actual
         } else {
+          glide.lastPaintAt = now
           // Exact critically-damped spring integration over a frame-clamped
           // dt. Retargeting only changes glide.to, so both position and
           // velocity stay continuous across DSH floor updates.
@@ -1510,7 +1613,7 @@
           var settleSlack = glide.focus || glide.stream ? 4.5 : 2.5
           if (Math.abs(glide.to - actual) <= settleSlack && Math.abs(glide.vel) < 120) {
             scrollRawSet(state, glide.to)
-            state.lastTop = scrollRawTop(state)
+            state.lastTop = glide.to
             if (glide.focus) turnFocus.focusing = false
             state.glide = null
             if (!(glide.stream && streamPin.active)) releaseVirtualTop(state)
@@ -1534,7 +1637,7 @@
           }
           if (Math.abs(next - glide.to) < 0.2 && Math.abs(nextV) < 10) {
             scrollRawSet(state, glide.to)
-            state.lastTop = scrollRawTop(state)
+            state.lastTop = glide.to
             if (glide.focus) turnFocus.focusing = false
             state.glide = null
             if (!(glide.stream && streamPin.active)) releaseVirtualTop(state)
@@ -1543,7 +1646,7 @@
           }
           scrollRawSet(state, next)
           glide.vel = nextV
-          state.lastTop = scrollRawTop(state)
+          state.lastTop = next
         }
         scheduleScrollTick(state)
         return
@@ -1888,8 +1991,43 @@
       turnFocus.turnNavUntil = 0
     }
 
+    function prepareSessionSwitch() {
+      // Switching conversations replaces the transcript; drop every focus /
+      // pin / tail glide owned by the old session so the new one opens without
+      // a slow glide or stale completion/stream state. The next running
+      // session re-arms naturally when its Stop button is observed.
+      cancelTurnFocusTimer()
+      if (scrollGlide) {
+        if (scrollGlide.glide) {
+          scrollGlide.glide = null
+          scrollGlide.lastTop = scrollRawTop(scrollGlide)
+        }
+        stopStreamPin(scrollGlide, false)
+        releaseVirtualTop(scrollGlide)
+      }
+      turnFocus.running = false
+      turnFocus.armed = false
+      turnFocus.sawRunning = false
+      turnFocus.doneForRun = false
+      turnFocus.userDetached = false
+      turnFocus.focusing = false
+      turnFocus.focusUntil = 0
+      turnFocus.lockTailUntil = 0
+      turnFocus.pinDisabled = false
+      turnFocus.turnNavUntil = 0
+      turnFocus.attempts = 0
+      turnFocus.roundBaseEl = null
+      turnFocus.lastResult = null
+      turnFocus.suppressAutoUntil = nowMs() + 700
+    }
+
     function onDocumentClick(event) {
       if (!isElement(event.target) || !motionActive()) return
+      var sessionRow = event.target.closest ? event.target.closest('[data-row-key^="session:"]') : null
+      if (sessionRow) {
+        var selected = sessionRow.getAttribute('aria-selected') || sessionRow.getAttribute('data-selected')
+        if (selected === 'false') prepareSessionSwitch()
+      }
       if (turnNavigationControlFrom(event.target)) {
         // Clicking a turn tick is an explicit navigation away from the live
         // tail. Cancel pin/focus ownership for this turn so streamed chunks
@@ -2142,27 +2280,13 @@
       } catch (_) { /* noop */ }
     }
 
-    function markRowEntrance(node) {
-      if (!motionActive() || systemReducedMotion(win)) return false
-      if (!isElement(node) || !node.isConnected || !node.matches) return false
-      if (node.closest && node.closest('.dshm-layer')) return false
-      var kind = node.getAttribute('data-chat-flow-kind')
-      if (!kind || kind === 'user' || kind === 'steering') return false
-      if (node.matches('[data-submission-echo]')) return false
-      if (node.querySelector && node.querySelector('[data-chat-flow-kind]')) return false
-      if (node.classList.contains('dshm-row-enter')) return false
-      node.classList.add('dshm-row-enter')
-      win.setTimeout(function () {
-        try { node.classList.remove('dshm-row-enter') } catch (_) { /* noop */ }
-      }, 420)
-      return true
-    }
-
     function onMutations(records) {
       var added = []
       var conversationChanged = false
       var attributeSeen = false
-      var entranceLeft = 4
+      var composerDirty = false
+      var composerTouched = false
+      var foldSignal = false
       var scroller = scrollGlide && scrollGlide.scroller
       var scrollerLive = !!(scroller && scroller.isConnected)
       for (var r = 0; r < records.length; r++) {
@@ -2173,7 +2297,15 @@
         var inComposer = !!(target && target.closest && target.closest('[data-composer-card]'))
         if (record.type === 'attributes') {
           attributeSeen = true
-          markSendButtons(target)
+          var attr = record.attributeName
+          if (attr === 'data-input-fold' || attr === 'data-chat-motion') foldSignal = true
+          // Only touch the send-button marking code when the composer (or a
+          // composer card itself) is involved; sidebar / transcript attribute
+          // churn used to run querySelectorAll over arbitrary subtrees.
+          if (inComposer || (target && target.matches && target.matches('[data-composer-card]'))) {
+            composerTouched = true
+            markSendButtons(target)
+          }
           if (!inComposer && (!scrollerLive || (target && (target === scroller || scroller.contains(target))))) {
             conversationChanged = true
           }
@@ -2200,23 +2332,29 @@
           var node = record.addedNodes[n]
           if (!isElement(node)) continue
           if (node.closest && node.closest('.dshm-layer')) continue
-          if (!inConversation && node.querySelector && node.querySelector('[data-conversation-scroll]')) inConversation = true
-          if ((node.matches && node.matches('[data-composer-card]')) ||
-              (node.querySelector && node.querySelector('[data-composer-card]'))) {
-            markSendButtons(node)
+          if (node.matches) {
+            if (node.matches('[data-composer-card]')) {
+              composerDirty = true
+              composerTouched = true
+            }
+            if (node.matches('[data-chat-motion], [data-input-fold]')) foldSignal = true
+            if (inConversation && node.matches('[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"]')) {
+              turnFocus.answerDirty = true
+            }
           }
-          if (inConversation && scrollerLive && entranceLeft > 0 && markRowEntrance(node)) entranceLeft--
           if (inConversation && (pending || active || preparing)) collectRows(node, added)
         }
         if (inConversation) conversationChanged = true
       }
+      if (composerDirty) markSendButtons(doc)
+      if (foldSignal && scrollGlide) scrollGlide.foldCheckUntil = nowMs() + 1800
       if (added.length > 0) processAddedRows(added)
       if (pending && Date.now() - pending.at > PENDING_TTL) pending = null
       if (motionActive() && (!scrollGlide || !scrollGlide.scroller || !scrollGlide.scroller.isConnected)) {
         ensureScrollGlide()
       }
-      if (conversationChanged) pumpTurnFocus(true)
-      else if (attributeSeen) pumpTurnFocus(false)
+      if (conversationChanged) pumpTurnFocus(true, composerTouched)
+      else if (attributeSeen) pumpTurnFocus(false, composerTouched)
     }
 
     function processAddedRows(rows) {

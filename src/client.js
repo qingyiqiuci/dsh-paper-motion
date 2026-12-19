@@ -5,7 +5,7 @@ window.__ModuleLoader__.load({
     const module = { exports: {} }
     const exports = module.exports
     const React = require('react')
-    const MOTION_CSS = "/* Paper Motion — Claude's motion, calibrated frame-by-frame.\n *\n * Everything that moves is opt-in under html[data-dsh-motion=\"on\"]; everything\n * that repaints the surface is opt-in under html[data-dsh-motion-skin=\"on\"].\n * Turning either off restores DSH's native look and behaviour without a reload.\n */\n\n:root {\n  --dshm-clay: #d97757;\n  --dshm-paper: #fcfcfb;\n  --dshm-ink: #0b0b0b;\n  --dshm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);\n  --dshm-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);\n  --dshm-ui-dur: 320ms;\n  --dshm-pop-dur: 200ms;\n  --dshm-dialog-dur: 380ms;\n}\n\nbody[data-ds-dark-theme],\nbody[data-dshm-dark] {\n  --dshm-clay: #d97757;\n  --dshm-paper: #151515;\n  --dshm-ink: #f0efec;\n}\n\nhtml[data-dsh-motion-intensity=\"calm\"] {\n  --dshm-ui-dur: 240ms;\n  --dshm-pop-dur: 160ms;\n  --dshm-dialog-dur: 280ms;\n}\n\nhtml[data-dsh-motion-intensity=\"lively\"] {\n  --dshm-ui-dur: 400ms;\n  --dshm-pop-dur: 230ms;\n  --dshm-dialog-dur: 440ms;\n}\n\n/* ==========================================================================\n   1. Claude palette — warm paper, ink-warm neutrals, terracotta accent\n   --------------------------------------------------------------------------\n   In DSH the same pairs are installed via ctx.theme.overrideTokens(), because\n   the theme presenter writes inline custom properties on <body>. This CSS\n   block keeps the skin complete when the theme service is absent (preview,\n   minimal clients) and documents the palette in one readable place.\n   ========================================================================== */\n\nhtml[data-dsh-motion-skin=\"on\"] body {\n  --dsw-alias-bg-base: #fcfcfb;\n  --dsw-alias-bg-layer-1: #ffffff;\n  --dsw-alias-bg-layer-2: #ffffff;\n  --dsw-alias-bg-layer-3: #ffffff;\n  --dsw-alias-bg-module-platform: #f3f3f0;\n  --dsw-alias-bg-overlay: #eae9e4;\n  --dsw-alias-bg-document-preview: #f9f9f7;\n  --dsw-alias-label-document-preview: #52514e;\n  --dsw-alias-bg-skeleton: rgba(11, 11, 11, 0.05);\n  --dsw-alias-card-fill: #f6f6f4;\n  --dsw-alias-card-fill-hover: #f0efec;\n  --dsw-alias-label-primary: #0b0b0b;\n  --dsw-alias-label-secondary: #52514e;\n  --dsw-alias-label-tertiary: #898781;\n  --dsw-alias-label-caption: #a5a49a;\n  --dsw-alias-label-primary-foreground: #ffffff;\n  --dsw-alias-border-l1: rgba(11, 11, 11, 0.05);\n  --dsw-alias-border-l2: rgba(11, 11, 11, 0.10);\n  --dsw-alias-border-l3: rgba(11, 11, 11, 0.16);\n  --dsw-alias-border-l4: rgba(11, 11, 11, 0.22);\n  --dsw-alias-interactive-bg-hover: rgba(11, 11, 11, 0.05);\n  --dsw-alias-interactive-bg-hover-solid: #f0efec;\n  --dsw-alias-interactive-bg-active: rgba(11, 11, 11, 0.10);\n  --dsw-alias-button-info-fill: #d97757;\n  --dsw-alias-button-info-hover: #cc5a36;\n  --dsw-alias-button-primary-fill: #0b0b0b;\n  --dsw-alias-button-primary-hover: #2c2c2a;\n  --dsw-alias-button-floating-fill: #ffffff;\n  --dsw-alias-button-floating-hover: #f3f3f0;\n  --dsw-alias-appearance-selected-fill: #f3f3f0;\n  --dsw-alias-appearance-selected-border: rgba(198, 97, 63, 0.55);\n  --dsw-alias-state-business-primary: #c6613f;\n  --dsw-alias-state-business-tertiary: rgba(198, 97, 63, 0.10);\n  --dsw-alias-link: #c6613f;\n  --dsw-alias-markdown-inline-code: #f0efec;\n  --dsw-alias-markdown-code-block: #f9f9f7;\n  --dsw-alias-markdown-code-block-banner: #f0efec;\n  --dsw-alias-markdown-code-segment-selected: #e4e3dd;\n  --dsw-alias-markdown-code-segment-unselected: #f3f3f0;\n  --dsw-alias-toast-bg: #141413;\n  --dsw-alias-tooltip-bg: #141413;\n  --dsw-alias-bg-mask-1: rgba(11, 11, 11, 0.28);\n  --dsw-menu-backdrop-filter: none;\n  --dsw-menu-surface-fill: #ffffff;\n  --dsw-alias-menu-group-header-fill: #f6f6f4;\n  --dsw-specific-sidebar-fill: #f9f9f7;\n  --dsw-specific-sidebar-nav-item-active: #e1e1df;\n  --dsw-specific-sidebar-nav-item-active-accent: #d2d1c7;\n  --dsw-specific-input-major: #ffffff;\n  --dsw-specific-selector: #f3f3f0;\n  --dsw-specific-bubble: #f0f0ef;\n  --dsw-specific-menu: #ffffff;\n}\n\nhtml[data-dsh-motion-skin=\"on\"] body[data-ds-dark-theme],\nhtml[data-dsh-motion-skin=\"on\"] body[data-dshm-dark] {\n  --dsw-alias-bg-base: #151515;\n  --dsw-alias-bg-layer-1: #1a1a19;\n  --dsw-alias-bg-layer-2: #20201f;\n  --dsw-alias-bg-layer-3: #2c2c2a;\n  --dsw-alias-bg-module-platform: #20201f;\n  --dsw-alias-bg-overlay: #2c2c2a;\n  --dsw-alias-bg-document-preview: #1a1a19;\n  --dsw-alias-label-document-preview: #c3c2b7;\n  --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.06);\n  --dsw-alias-card-fill: #20201f;\n  --dsw-alias-card-fill-hover: #2c2c2a;\n  --dsw-alias-label-primary: #f0efec;\n  --dsw-alias-label-secondary: #c3c2b7;\n  --dsw-alias-label-tertiary: #898781;\n  --dsw-alias-label-caption: #6d6b67;\n  --dsw-alias-label-primary-foreground: #0b0b0b;\n  --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);\n  --dsw-alias-border-l2: rgba(255, 255, 255, 0.10);\n  --dsw-alias-border-l3: rgba(255, 255, 255, 0.16);\n  --dsw-alias-border-l4: rgba(255, 255, 255, 0.24);\n  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.06);\n  --dsw-alias-interactive-bg-hover-solid: #2c2c2a;\n  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.10);\n  --dsw-alias-button-info-fill: #d97757;\n  --dsw-alias-button-info-hover: #e08264;\n  --dsw-alias-button-primary-fill: #f0efec;\n  --dsw-alias-button-primary-hover: #d2d1c7;\n  --dsw-alias-button-floating-fill: #2c2c2a;\n  --dsw-alias-button-floating-hover: #383835;\n  --dsw-alias-appearance-selected-fill: #2c2c2a;\n  --dsw-alias-appearance-selected-border: rgba(217, 119, 87, 0.62);\n  --dsw-alias-state-business-primary: #d97757;\n  --dsw-alias-state-business-tertiary: rgba(217, 119, 87, 0.16);\n  --dsw-alias-link: #d97757;\n  --dsw-alias-markdown-inline-code: #2c2c2a;\n  --dsw-alias-markdown-code-block: #0d0d0d;\n  --dsw-alias-markdown-code-block-banner: #1a1a19;\n  --dsw-alias-markdown-code-segment-selected: #2c2c2a;\n  --dsw-alias-markdown-code-segment-unselected: #1a1a19;\n  --dsw-alias-toast-bg: #2c2c2a;\n  --dsw-alias-tooltip-bg: #2c2c2a;\n  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.55);\n  --dsw-menu-backdrop-filter: none;\n  --dsw-menu-surface-fill: #2c2c2a;\n  --dsw-alias-menu-group-header-fill: #343432;\n  --dsw-specific-sidebar-fill: #0b0b0b;\n  --dsw-specific-sidebar-nav-item-active: #232323;\n  --dsw-specific-sidebar-nav-item-active-accent: #383835;\n  --dsw-specific-input-major: #20201f;\n  --dsw-specific-selector: #20201f;\n  --dsw-specific-bubble: #212121;\n  --dsw-specific-menu: #2c2c2a;\n}\n\n/* ==========================================================================\n   2. Selection, links and secondary ink (Claude)\n   --------------------------------------------------------------------------\n   Typography deliberately stays untouched: DSH's native UI sans-serif stack\n   (the same clean, neutral voice as Claude Desktop) is kept for the hero,\n   assistant prose, headings, tables and controls. No serif override, no\n   web-font download, no letter-spacing changes.\n   ========================================================================== */\n\nhtml[data-dsh-motion-skin=\"on\"] ::selection {\n  background: color-mix(in srgb, var(--dshm-clay) 22%, transparent);\n}\n\nhtml[data-dsh-motion-skin=\"on\"] [data-chat-flow] [class*=\"_markdown\"] blockquote {\n  border-left-color: color-mix(in srgb, var(--dshm-clay) 58%, transparent);\n  color: var(--dsw-alias-label-secondary);\n}\n\nhtml[data-dsh-motion-skin=\"on\"] [data-chat-flow] [class*=\"_markdown\"] a {\n  color: var(--dshm-clay);\n  text-decoration: underline;\n  text-decoration-color: color-mix(in srgb, var(--dshm-clay) 34%, transparent);\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n  transition: text-decoration-color 200ms ease, color 200ms ease;\n}\n\n@media (hover: hover) {\n  html[data-dsh-motion-skin=\"on\"] [data-chat-flow] [class*=\"_markdown\"] a:hover {\n    color: var(--dsw-alias-label-primary);\n    text-decoration-color: var(--dshm-clay);\n  }\n}\n\n/* Claude's selected row is the neutral ink wash (5–10% slate), not a colored\n * highlight; brand clay stays reserved for send, links and active toggles. */\nhtml[data-dsh-motion-skin=\"on\"] [data-row-key^=\"session:\"][aria-selected=\"true\"] {\n  background-color: var(--dsw-specific-sidebar-nav-item-active, #e1e1df);\n}\n\n/* ==========================================================================\n   3. Signature motion — the composer delivery flight\n   ========================================================================== */\n\n.dshm-layer {\n  position: fixed;\n  inset: 0;\n  z-index: 1300;\n  overflow: hidden;\n  pointer-events: none;\n  contain: layout style;\n}\n\n.dshm-flight {\n  pointer-events: none !important;\n  user-select: none !important;\n  -webkit-user-select: none !important;\n  overflow: hidden;\n  box-shadow: none;\n}\n\n/* Shadow lives on its own composited layer so the flying clone only ever\n * animates transform, keeping the motion off the paint path. */\n.dshm-flight-shadow {\n  position: fixed;\n  pointer-events: none;\n  opacity: 0;\n  background: transparent;\n  box-shadow:\n    0 18px 34px -16px rgba(11, 11, 11, 0.24),\n    0 5px 12px -7px rgba(11, 11, 11, 0.14);\n  will-change: transform, opacity;\n}\n\n/* ==========================================================================\n   4. Composer: haptic-like press, clay focus halo, arrow drift\n   ========================================================================== */\n\nhtml[data-dsh-motion=\"on\"] [data-composer-card] {\n  transition:\n    box-shadow var(--dshm-ui-dur) var(--dshm-ease-out),\n    translate var(--dshm-ui-dur) var(--dshm-ease-out),\n    background-color 240ms ease;\n}\n\nhtml[data-dsh-motion=\"on\"] [data-composer-card]:focus-within {\n  translate: 0 -1px;\n  box-shadow:\n    var(--dsw-elevation-soft, 0 2px 8px rgba(0, 0, 0, 0.06)),\n    0 0 0 3px color-mix(in srgb, var(--dshm-clay) 16%, transparent),\n    0 20px 46px -24px rgba(72, 46, 26, 0.3);\n}\n\nhtml[data-dsh-motion=\"on\"] [data-dshm-send] {\n  position: relative;\n  transition: background-color 220ms ease, scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n\nhtml[data-dsh-motion=\"on\"] [data-dshm-send] svg {\n  transition: transform 380ms var(--dshm-ease-spring);\n  will-change: transform;\n}\n\n@media (hover: hover) {\n  html[data-dsh-motion=\"on\"] [data-dshm-send]:not(:disabled):hover svg {\n    transform: translate(1px, -1px) scale(1.06);\n  }\n}\n\nhtml[data-dsh-motion=\"on\"] [data-dshm-send]:not(:disabled):active svg {\n  transform: translateY(1px) scale(0.92);\n  transition-duration: 90ms;\n}\n\n/* Claude's send button does not emit an expanding ring: when the send takes\n * effect, the round primary button cross-fades to its resting/stop tint and\n * the new glyph arrives as a thin vertical bar that widens into the rounded\n * stop square. The host swaps arrow -> stop; runtime adds this class for one\n * 300ms pass on the incoming glyph. */\nhtml[data-dsh-motion=\"on\"] [data-dshm-send].dshm-send-morph svg {\n  animation: dshm-stop-morph 300ms cubic-bezier(0.2, 0.8, 0.24, 1) both;\n}\n\n@keyframes dshm-stop-morph {\n  0% { transform: scale(0.14, 0.92); }\n  22% { transform: scale(0.12, 1); }\n  68% { transform: scale(1.1, 0.93); opacity: 0.92; }\n  100% { transform: scale(1, 1); opacity: 1; }\n}\n\n/* Pointer-down response for every button-like control. JS adds the attribute\n * only while motion is enabled and reduced motion is not requested.\n *\n * Deliberately opacity-only: never scale or translate the interactive box\n * itself. If a button shrinks while the pointer is down, a press near its edge\n * releases outside the shrunken hit box and the click is lost — which feels\n * like needing a long press or a second click. Child icons (below) may still\n * scale because they are not the hit target. */\n:is(button, [role=\"button\"])[data-dshm-press] {\n  opacity: 0.82 !important;\n  transition: opacity 100ms ease !important;\n}\n\n:is(button, [role=\"button\"]).dshm-releasing {\n  transition: opacity 360ms var(--dshm-ease-out) !important;\n}\n\n/* ==========================================================================\n   5. Materials, menus, dialogs, sidebar rows\n   ========================================================================== */\n\n@media (prefers-reduced-motion: no-preference) {\n  html[data-dsh-motion=\"on\"] [role=\"dialog\"] {\n    animation: dshm-dialog-in var(--dshm-dialog-dur) cubic-bezier(0.2, 0.82, 0.22, 1) backwards;\n  }\n\n  html[data-dsh-motion=\"on\"] :is([role=\"menu\"], [role=\"listbox\"]) {\n    animation: dshm-pop-in var(--dshm-pop-dur) cubic-bezier(0.2, 0.85, 0.25, 1.04) backwards;\n  }\n\n  html[data-dsh-motion=\"on\"] [role=\"tooltip\"] {\n    animation: dshm-tip-in 140ms ease-out backwards;\n  }\n}\n\n@keyframes dshm-pop-in {\n  from { opacity: 0; translate: 0 4px; scale: 0.98; }\n  to { opacity: 1; translate: 0 0; scale: 1; }\n}\n\n@keyframes dshm-dialog-in {\n  from { opacity: 0; translate: 0 12px; scale: 0.968; }\n  60% { opacity: 1; }\n  to { opacity: 1; translate: 0 0; scale: 1; }\n}\n\n@keyframes dshm-tip-in {\n  from { opacity: 0; translate: 0 2px; }\n  to { opacity: 1; translate: 0 0; }\n}\n\nhtml[data-dsh-motion=\"on\"] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]) {\n  transition:\n    background-color 220ms ease,\n    transform 240ms var(--dshm-ease-out),\n    opacity 100ms ease;\n}\n\n/* --------------------------------------------------------------------------\n   5b. Local micro-interactions\n   Small, local responses on DSH's own controls: disclosure chevrons, the\n   back-to-bottom button, list rows and newly mounted rows.\n   Everything is transform/opacity only and disabled under reduced motion.\n   -------------------------------------------------------------------------- */\n\n/* Disclosure chevrons follow their button's aria-expanded state. */\nhtml[data-dsh-motion=\"on\"] :is(button, [role=\"button\"])[aria-expanded] svg[data-icon*=\"chevron\"] {\n  transform-origin: 50% 50%;\n  transition: transform var(--dshm-ui-dur) var(--dshm-ease-spring);\n}\n\nhtml[data-dsh-motion=\"on\"] :is(button, [role=\"button\"])[aria-expanded=\"true\"] svg[data-icon*=\"chevron-down\"] {\n  transform: rotate(180deg);\n}\n\nhtml[data-dsh-motion=\"on\"] :is(button, [role=\"button\"])[aria-expanded=\"true\"] svg[data-icon*=\"chevron-right\"] {\n  transform: rotate(90deg);\n}\n\n/* Back-to-bottom bubble lifts on hover and settles under the pointer. */\nhtml[data-dsh-motion=\"on\"] button[class*=\"_toBottom\"] {\n  transition:\n    transform 240ms var(--dshm-ease-spring),\n    background-color 200ms ease,\n    box-shadow 220ms ease,\n    opacity 100ms ease;\n}\n\n@media (hover: hover) {\n  html[data-dsh-motion=\"on\"] button[class*=\"_toBottom\"]:hover {\n    transform: translateY(-2px);\n  }\n\n  html[data-dsh-motion=\"on\"] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]):hover {\n    transform: translateX(1.5px);\n  }\n}\n\nhtml[data-dsh-motion=\"on\"] button[class*=\"_toBottom\"]:active {\n  transform: translateY(0) scale(0.94);\n  transition-duration: 80ms;\n}\n\nhtml[data-dsh-motion=\"on\"] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]):active {\n  transform: translateX(1.5px) scale(0.992);\n  transition-duration: 80ms;\n}\n\n/* Tabs, menu entries and options acknowledge the press without moving\n * their hit boxes or changing layout. */\nhtml[data-dsh-motion=\"on\"] :is([role=\"tab\"], [role=\"option\"], [role=\"menuitem\"]) {\n  transition:\n    background-color 180ms ease,\n    color 180ms ease,\n    transform 150ms var(--dshm-ease-out),\n    opacity 100ms ease;\n}\n\nhtml[data-dsh-motion=\"on\"] :is([role=\"tab\"], [role=\"option\"], [role=\"menuitem\"]):active {\n  transform: scale(0.985);\n  transition-duration: 70ms;\n}\n\n/* Newly mounted assistant / tool / process rows ease in from below. The\n * runtime adds this class only to freshly inserted conversation rows for one\n * short pass; outgoing user bubbles keep the dedicated composer flight. */\n@media (prefers-reduced-motion: no-preference) {\n  html[data-dsh-motion=\"on\"] .dshm-row-enter {\n    animation: dshm-row-fade 260ms var(--dshm-ease-out) both;\n  }\n\n  html[data-dsh-motion=\"on\"] .dshm-row-enter:not([data-chat-group-part=\"response\"]) {\n    animation-name: dshm-row-in;\n  }\n}\n\n@keyframes dshm-row-fade {\n  from {\n    opacity: 0;\n  }\n  to {\n    opacity: 1;\n  }\n}\n\n@keyframes dshm-row-in {\n  from {\n    opacity: 0;\n    translate: 0 4px;\n  }\n  55% {\n    opacity: 1;\n  }\n  to {\n    opacity: 1;\n    translate: 0 0;\n  }\n}\n\n/* Claude's quiet depth on dialogs: a soft warm shadow, no hard rule. */\nhtml[data-dsh-motion-skin=\"on\"] [role=\"dialog\"] {\n  box-shadow:\n    0 0 0 0.5px color-mix(in srgb, var(--dshm-clay) 12%, var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.15))),\n    0 3px 8px rgba(45, 30, 15, 0.05),\n    0 34px 84px -28px rgba(45, 30, 15, 0.34);\n}\n\n/* ==========================================================================\n   6. Settings row (rendered through the official settings.general.item slot)\n   ========================================================================== */\n\n.dshm-settings {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 12px 24px;\n  padding: 16px 0;\n  border-bottom: 0.5px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.2));\n}\n\n.dshm-settings-head {\n  flex: 1 1 220px;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.dshm-settings-title {\n  color: var(--dsw-alias-label-primary, inherit);\n  font-size: 14px;\n  font-weight: 500;\n  line-height: 22px;\n}\n\n.dshm-settings-desc {\n  color: var(--dsw-alias-label-tertiary, #8a8a8e);\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 18px;\n}\n\n.dshm-settings-controls {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  flex: none;\n}\n\n.dshm-seg {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 3px;\n  border-radius: 999px;\n  background: var(--dsw-alias-bg-module-platform, rgba(128, 128, 128, 0.12));\n}\n\n.dshm-seg-btn {\n  appearance: none;\n  border: 0;\n  margin: 0;\n  padding: 5px 10px;\n  border-radius: 999px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #6a6760);\n  font: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 18px;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease, opacity 100ms ease;\n}\n\n.dshm-seg-btn:hover {\n  color: var(--dsw-alias-label-primary, inherit);\n}\n\n.dshm-seg-btn:active {\n  opacity: 0.8;\n}\n\n.dshm-seg-btn[data-active] {\n  color: var(--dsw-alias-label-primary, inherit);\n  background: var(--dsw-alias-bg-layer-1, #ffffff);\n  box-shadow:\n    0 1px 2px rgba(40, 25, 10, 0.08),\n    0 5px 14px -7px rgba(40, 25, 10, 0.24);\n}\n\n.dshm-seg-btn:focus-visible,\n.dshm-skin-toggle:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-business-primary, var(--dshm-clay));\n  outline-offset: 2px;\n}\n\n.dshm-skin-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  height: 34px;\n  padding: 0 12px 0 10px;\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25));\n  border-radius: 999px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #6a6760);\n  font: inherit;\n  font-family: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 18px;\n  cursor: pointer;\n  transition: border-color 240ms ease, color 240ms ease, background-color 240ms ease, opacity 100ms ease;\n}\n\n.dshm-skin-toggle:hover {\n  color: var(--dsw-alias-label-primary, inherit);\n  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.08));\n}\n\n.dshm-skin-toggle:active {\n  opacity: 0.8;\n}\n\n.dshm-skin-toggle[data-on] {\n  color: var(--dshm-clay);\n  border-color: color-mix(in srgb, var(--dshm-clay) 45%, transparent);\n  background: color-mix(in srgb, var(--dshm-clay) 8%, transparent);\n}\n\n.dshm-skin-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: currentColor;\n  opacity: 0.5;\n  transition: opacity 240ms ease, scale 320ms var(--dshm-ease-spring);\n}\n\n.dshm-skin-toggle[data-on] .dshm-skin-dot {\n  opacity: 1;\n  scale: 1.15;\n}\n\n/* ==========================================================================\n   7. Accessibility — one switch turns every custom motion off\n   ========================================================================== */\n\n@media (prefers-reduced-motion: reduce) {\n  html[data-dsh-motion] [data-composer-card],\n  html[data-dsh-motion] [data-dshm-send],\n  html[data-dsh-motion] [data-dshm-send] svg,\n  html[data-dsh-motion] :is([role=\"dialog\"], [role=\"menu\"], [role=\"listbox\"], [role=\"tooltip\"]),\n  html[data-dsh-motion] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]) {\n    animation: none !important;\n    transition: none !important;\n  }\n\n  html[data-dsh-motion] [data-composer-card]:focus-within {\n    translate: none;\n  }\n\n  html[data-dsh-motion] :is(button, [role=\"button\"])[data-dshm-press] {\n    opacity: 1 !important;\n    transition: none !important;\n  }\n\n  html[data-dsh-motion] [data-dshm-send].dshm-send-morph svg {\n    animation: none !important;\n  }\n\n  html[data-dsh-motion] [data-dshm-send] svg {\n    transform: none !important;\n  }\n\n  html[data-dsh-motion] :is(button, [role=\"button\"])[aria-expanded] svg[data-icon*=\"chevron\"],\n  html[data-dsh-motion] button[class*=\"_toBottom\"],\n  html[data-dsh-motion] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]),\n  html[data-dsh-motion] :is([role=\"tab\"], [role=\"option\"], [role=\"menuitem\"]) {\n    transform: none !important;\n    transition: none !important;\n  }\n\n  html[data-dsh-motion] .dshm-row-enter {\n    animation: none !important;\n  }\n\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  html[data-dsh-motion-skin=\"on\"] body {\n    --dsw-menu-surface-fill: #ffffff;\n    --dsw-specific-menu: #ffffff;\n  }\n\n  html[data-dsh-motion-skin=\"on\"] body[data-ds-dark-theme],\n  html[data-dsh-motion-skin=\"on\"] body[data-dshm-dark] {\n    --dsw-menu-surface-fill: #2c2c2a;\n    --dsw-specific-menu: #2c2c2a;\n  }\n}\n"
+    const MOTION_CSS = "/* Paper Motion — Claude's motion, calibrated frame-by-frame.\n *\n * Everything that moves is opt-in under html[data-dsh-motion=\"on\"]; everything\n * that repaints the surface is opt-in under html[data-dsh-motion-skin=\"on\"].\n * Turning either off restores DSH's native look and behaviour without a reload.\n */\n\n:root {\n  --dshm-clay: #d97757;\n  --dshm-paper: #fcfcfb;\n  --dshm-ink: #0b0b0b;\n  --dshm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);\n  --dshm-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);\n  --dshm-ui-dur: 320ms;\n  --dshm-pop-dur: 200ms;\n  --dshm-dialog-dur: 380ms;\n}\n\nbody[data-ds-dark-theme],\nbody[data-dshm-dark] {\n  --dshm-clay: #d97757;\n  --dshm-paper: #151515;\n  --dshm-ink: #f0efec;\n}\n\nhtml[data-dsh-motion-intensity=\"calm\"] {\n  --dshm-ui-dur: 240ms;\n  --dshm-pop-dur: 160ms;\n  --dshm-dialog-dur: 280ms;\n}\n\nhtml[data-dsh-motion-intensity=\"lively\"] {\n  --dshm-ui-dur: 400ms;\n  --dshm-pop-dur: 230ms;\n  --dshm-dialog-dur: 440ms;\n}\n\n/* ==========================================================================\n   1. Claude palette — warm paper, ink-warm neutrals, terracotta accent\n   --------------------------------------------------------------------------\n   In DSH the same pairs are installed via ctx.theme.overrideTokens(), because\n   the theme presenter writes inline custom properties on <body>. This CSS\n   block keeps the skin complete when the theme service is absent (preview,\n   minimal clients) and documents the palette in one readable place.\n   ========================================================================== */\n\nhtml[data-dsh-motion-skin=\"on\"] body {\n  --dsw-alias-bg-base: #fcfcfb;\n  --dsw-alias-bg-layer-1: #ffffff;\n  --dsw-alias-bg-layer-2: #ffffff;\n  --dsw-alias-bg-layer-3: #ffffff;\n  --dsw-alias-bg-module-platform: #f3f3f0;\n  --dsw-alias-bg-overlay: #eae9e4;\n  --dsw-alias-bg-document-preview: #f9f9f7;\n  --dsw-alias-label-document-preview: #52514e;\n  --dsw-alias-bg-skeleton: rgba(11, 11, 11, 0.05);\n  --dsw-alias-card-fill: #f6f6f4;\n  --dsw-alias-card-fill-hover: #f0efec;\n  --dsw-alias-label-primary: #0b0b0b;\n  --dsw-alias-label-secondary: #52514e;\n  --dsw-alias-label-tertiary: #898781;\n  --dsw-alias-label-caption: #a5a49a;\n  --dsw-alias-label-primary-foreground: #ffffff;\n  --dsw-alias-border-l1: rgba(11, 11, 11, 0.05);\n  --dsw-alias-border-l2: rgba(11, 11, 11, 0.10);\n  --dsw-alias-border-l3: rgba(11, 11, 11, 0.16);\n  --dsw-alias-border-l4: rgba(11, 11, 11, 0.22);\n  --dsw-alias-interactive-bg-hover: rgba(11, 11, 11, 0.05);\n  --dsw-alias-interactive-bg-hover-solid: #f0efec;\n  --dsw-alias-interactive-bg-active: rgba(11, 11, 11, 0.10);\n  --dsw-alias-button-info-fill: #d97757;\n  --dsw-alias-button-info-hover: #cc5a36;\n  --dsw-alias-button-primary-fill: #0b0b0b;\n  --dsw-alias-button-primary-hover: #2c2c2a;\n  --dsw-alias-button-floating-fill: #ffffff;\n  --dsw-alias-button-floating-hover: #f3f3f0;\n  --dsw-alias-appearance-selected-fill: #f3f3f0;\n  --dsw-alias-appearance-selected-border: rgba(198, 97, 63, 0.55);\n  --dsw-alias-state-business-primary: #c6613f;\n  --dsw-alias-state-business-tertiary: rgba(198, 97, 63, 0.10);\n  --dsw-alias-link: #c6613f;\n  --dsw-alias-markdown-inline-code: #f0efec;\n  --dsw-alias-markdown-code-block: #f9f9f7;\n  --dsw-alias-markdown-code-block-banner: #f0efec;\n  --dsw-alias-markdown-code-segment-selected: #e4e3dd;\n  --dsw-alias-markdown-code-segment-unselected: #f3f3f0;\n  --dsw-alias-toast-bg: #141413;\n  --dsw-alias-tooltip-bg: #141413;\n  --dsw-alias-bg-mask-1: rgba(11, 11, 11, 0.28);\n  --dsw-menu-backdrop-filter: none;\n  --dsw-menu-surface-fill: #ffffff;\n  --dsw-alias-menu-group-header-fill: #f6f6f4;\n  --dsw-specific-sidebar-fill: #f9f9f7;\n  --dsw-specific-sidebar-nav-item-active: #e1e1df;\n  --dsw-specific-sidebar-nav-item-active-accent: #d2d1c7;\n  --dsw-specific-input-major: #ffffff;\n  --dsw-specific-selector: #f3f3f0;\n  --dsw-specific-bubble: #f0f0ef;\n  --dsw-specific-menu: #ffffff;\n}\n\nhtml[data-dsh-motion-skin=\"on\"] body[data-ds-dark-theme],\nhtml[data-dsh-motion-skin=\"on\"] body[data-dshm-dark] {\n  --dsw-alias-bg-base: #151515;\n  --dsw-alias-bg-layer-1: #1a1a19;\n  --dsw-alias-bg-layer-2: #20201f;\n  --dsw-alias-bg-layer-3: #2c2c2a;\n  --dsw-alias-bg-module-platform: #20201f;\n  --dsw-alias-bg-overlay: #2c2c2a;\n  --dsw-alias-bg-document-preview: #1a1a19;\n  --dsw-alias-label-document-preview: #c3c2b7;\n  --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.06);\n  --dsw-alias-card-fill: #20201f;\n  --dsw-alias-card-fill-hover: #2c2c2a;\n  --dsw-alias-label-primary: #f0efec;\n  --dsw-alias-label-secondary: #c3c2b7;\n  --dsw-alias-label-tertiary: #898781;\n  --dsw-alias-label-caption: #6d6b67;\n  --dsw-alias-label-primary-foreground: #0b0b0b;\n  --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);\n  --dsw-alias-border-l2: rgba(255, 255, 255, 0.10);\n  --dsw-alias-border-l3: rgba(255, 255, 255, 0.16);\n  --dsw-alias-border-l4: rgba(255, 255, 255, 0.24);\n  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.06);\n  --dsw-alias-interactive-bg-hover-solid: #2c2c2a;\n  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.10);\n  --dsw-alias-button-info-fill: #d97757;\n  --dsw-alias-button-info-hover: #e08264;\n  --dsw-alias-button-primary-fill: #f0efec;\n  --dsw-alias-button-primary-hover: #d2d1c7;\n  --dsw-alias-button-floating-fill: #2c2c2a;\n  --dsw-alias-button-floating-hover: #383835;\n  --dsw-alias-appearance-selected-fill: #2c2c2a;\n  --dsw-alias-appearance-selected-border: rgba(217, 119, 87, 0.62);\n  --dsw-alias-state-business-primary: #d97757;\n  --dsw-alias-state-business-tertiary: rgba(217, 119, 87, 0.16);\n  --dsw-alias-link: #d97757;\n  --dsw-alias-markdown-inline-code: #2c2c2a;\n  --dsw-alias-markdown-code-block: #0d0d0d;\n  --dsw-alias-markdown-code-block-banner: #1a1a19;\n  --dsw-alias-markdown-code-segment-selected: #2c2c2a;\n  --dsw-alias-markdown-code-segment-unselected: #1a1a19;\n  --dsw-alias-toast-bg: #2c2c2a;\n  --dsw-alias-tooltip-bg: #2c2c2a;\n  --dsw-alias-bg-mask-1: rgba(0, 0, 0, 0.55);\n  --dsw-menu-backdrop-filter: none;\n  --dsw-menu-surface-fill: #2c2c2a;\n  --dsw-alias-menu-group-header-fill: #343432;\n  --dsw-specific-sidebar-fill: #0b0b0b;\n  --dsw-specific-sidebar-nav-item-active: #232323;\n  --dsw-specific-sidebar-nav-item-active-accent: #383835;\n  --dsw-specific-input-major: #20201f;\n  --dsw-specific-selector: #20201f;\n  --dsw-specific-bubble: #212121;\n  --dsw-specific-menu: #2c2c2a;\n}\n\n/* ==========================================================================\n   2. Selection, links and secondary ink (Claude)\n   --------------------------------------------------------------------------\n   Typography deliberately stays untouched: DSH's native UI sans-serif stack\n   (the same clean, neutral voice as Claude Desktop) is kept for the hero,\n   assistant prose, headings, tables and controls. No serif override, no\n   web-font download, no letter-spacing changes.\n   ========================================================================== */\n\nhtml[data-dsh-motion-skin=\"on\"] ::selection {\n  background: color-mix(in srgb, var(--dshm-clay) 22%, transparent);\n}\n\nhtml[data-dsh-motion-skin=\"on\"] [data-chat-flow] [class*=\"_markdown\"] blockquote {\n  border-left-color: color-mix(in srgb, var(--dshm-clay) 58%, transparent);\n  color: var(--dsw-alias-label-secondary);\n}\n\nhtml[data-dsh-motion-skin=\"on\"] [data-chat-flow] [class*=\"_markdown\"] a {\n  color: var(--dshm-clay);\n  text-decoration: underline;\n  text-decoration-color: color-mix(in srgb, var(--dshm-clay) 34%, transparent);\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n  transition: text-decoration-color 200ms ease, color 200ms ease;\n}\n\n@media (hover: hover) {\n  html[data-dsh-motion-skin=\"on\"] [data-chat-flow] [class*=\"_markdown\"] a:hover {\n    color: var(--dsw-alias-label-primary);\n    text-decoration-color: var(--dshm-clay);\n  }\n}\n\n/* Claude's selected row is the neutral ink wash (5–10% slate), not a colored\n * highlight; brand clay stays reserved for send, links and active toggles. */\nhtml[data-dsh-motion-skin=\"on\"] [data-row-key^=\"session:\"][aria-selected=\"true\"] {\n  background-color: var(--dsw-specific-sidebar-nav-item-active, #e1e1df);\n}\n\n/* ==========================================================================\n   3. Signature motion — the composer delivery flight\n   ========================================================================== */\n\n.dshm-layer {\n  position: fixed;\n  inset: 0;\n  z-index: 1300;\n  overflow: hidden;\n  pointer-events: none;\n  contain: layout style;\n}\n\n.dshm-flight {\n  pointer-events: none !important;\n  user-select: none !important;\n  -webkit-user-select: none !important;\n  overflow: hidden;\n  box-shadow: none;\n}\n\n/* Shadow lives on its own composited layer so the flying clone only ever\n * animates transform, keeping the motion off the paint path. */\n.dshm-flight-shadow {\n  position: fixed;\n  pointer-events: none;\n  opacity: 0;\n  background: transparent;\n  box-shadow:\n    0 18px 34px -16px rgba(11, 11, 11, 0.24),\n    0 5px 12px -7px rgba(11, 11, 11, 0.14);\n  will-change: transform, opacity;\n}\n\n/* ==========================================================================\n   4. Composer: haptic-like press, clay focus halo, arrow drift\n   ========================================================================== */\n\nhtml[data-dsh-motion=\"on\"] [data-composer-card] {\n  transition:\n    box-shadow var(--dshm-ui-dur) var(--dshm-ease-out),\n    translate var(--dshm-ui-dur) var(--dshm-ease-out),\n    background-color 240ms ease;\n}\n\nhtml[data-dsh-motion=\"on\"] [data-composer-card]:focus-within {\n  translate: 0 -1px;\n  box-shadow:\n    var(--dsw-elevation-soft, 0 2px 8px rgba(0, 0, 0, 0.06)),\n    0 0 0 3px color-mix(in srgb, var(--dshm-clay) 16%, transparent),\n    0 20px 46px -24px rgba(72, 46, 26, 0.3);\n}\n\nhtml[data-dsh-motion=\"on\"] [data-dshm-send] {\n  position: relative;\n  transition: background-color 220ms ease, scale 90ms cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n\nhtml[data-dsh-motion=\"on\"] [data-dshm-send] svg {\n  transition: transform 380ms var(--dshm-ease-spring);\n  will-change: transform;\n}\n\n@media (hover: hover) {\n  html[data-dsh-motion=\"on\"] [data-dshm-send]:not(:disabled):hover svg {\n    transform: translate(1px, -1px) scale(1.06);\n  }\n}\n\nhtml[data-dsh-motion=\"on\"] [data-dshm-send]:not(:disabled):active svg {\n  transform: translateY(1px) scale(0.92);\n  transition-duration: 90ms;\n}\n\n/* Claude's send button does not emit an expanding ring: when the send takes\n * effect, the round primary button cross-fades to its resting/stop tint and\n * the new glyph arrives as a thin vertical bar that widens into the rounded\n * stop square. The host swaps arrow -> stop; runtime adds this class for one\n * 300ms pass on the incoming glyph. */\nhtml[data-dsh-motion=\"on\"] [data-dshm-send].dshm-send-morph svg {\n  animation: dshm-stop-morph 300ms cubic-bezier(0.2, 0.8, 0.24, 1) both;\n}\n\n@keyframes dshm-stop-morph {\n  0% { transform: scale(0.14, 0.92); }\n  22% { transform: scale(0.12, 1); }\n  68% { transform: scale(1.1, 0.93); opacity: 0.92; }\n  100% { transform: scale(1, 1); opacity: 1; }\n}\n\n/* Pointer-down response for every button-like control. JS adds the attribute\n * only while motion is enabled and reduced motion is not requested.\n *\n * Deliberately opacity-only: never scale or translate the interactive box\n * itself. If a button shrinks while the pointer is down, a press near its edge\n * releases outside the shrunken hit box and the click is lost — which feels\n * like needing a long press or a second click. Child icons (below) may still\n * scale because they are not the hit target. */\n:is(button, [role=\"button\"])[data-dshm-press] {\n  opacity: 0.82 !important;\n  transition: opacity 100ms ease !important;\n}\n\n:is(button, [role=\"button\"]).dshm-releasing {\n  transition: opacity 360ms var(--dshm-ease-out) !important;\n}\n\n/* ==========================================================================\n   5. Materials, menus, dialogs, sidebar rows\n   ========================================================================== */\n\n@media (prefers-reduced-motion: no-preference) {\n  html[data-dsh-motion=\"on\"] [role=\"dialog\"] {\n    animation: dshm-dialog-in var(--dshm-dialog-dur) cubic-bezier(0.2, 0.82, 0.22, 1) backwards;\n  }\n\n  html[data-dsh-motion=\"on\"] :is([role=\"menu\"], [role=\"listbox\"]) {\n    animation: dshm-pop-in var(--dshm-pop-dur) cubic-bezier(0.2, 0.85, 0.25, 1.04) backwards;\n  }\n\n  html[data-dsh-motion=\"on\"] [role=\"tooltip\"] {\n    animation: dshm-tip-in 140ms ease-out backwards;\n  }\n}\n\n@keyframes dshm-pop-in {\n  from { opacity: 0; translate: 0 4px; scale: 0.98; }\n  to { opacity: 1; translate: 0 0; scale: 1; }\n}\n\n@keyframes dshm-dialog-in {\n  from { opacity: 0; translate: 0 12px; scale: 0.968; }\n  60% { opacity: 1; }\n  to { opacity: 1; translate: 0 0; scale: 1; }\n}\n\n@keyframes dshm-tip-in {\n  from { opacity: 0; translate: 0 2px; }\n  to { opacity: 1; translate: 0 0; }\n}\n\nhtml[data-dsh-motion=\"on\"] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]) {\n  transition:\n    background-color 180ms ease,\n    opacity 100ms ease;\n}\n\n/* --------------------------------------------------------------------------\n   5b. Local micro-interactions\n   Small, local responses on DSH's own controls: disclosure chevrons, the\n   back-to-bottom button and newly mounted rows.\n   Everything is transform/opacity only and disabled under reduced motion.\n   -------------------------------------------------------------------------- */\n\n/* Disclosure chevrons follow their button's aria-expanded state. */\nhtml[data-dsh-motion=\"on\"] :is(button, [role=\"button\"])[aria-expanded] svg[data-icon*=\"chevron\"] {\n  transform-origin: 50% 50%;\n  transition: transform var(--dshm-ui-dur) var(--dshm-ease-spring);\n}\n\nhtml[data-dsh-motion=\"on\"] :is(button, [role=\"button\"])[aria-expanded=\"true\"] svg[data-icon*=\"chevron-down\"] {\n  transform: rotate(180deg);\n}\n\nhtml[data-dsh-motion=\"on\"] :is(button, [role=\"button\"])[aria-expanded=\"true\"] svg[data-icon*=\"chevron-right\"] {\n  transform: rotate(90deg);\n}\n\n/* Back-to-bottom bubble lifts on hover and settles under the pointer. */\nhtml[data-dsh-motion=\"on\"] button[class*=\"_toBottom\"] {\n  transition:\n    transform 240ms var(--dshm-ease-spring),\n    background-color 200ms ease,\n    box-shadow 220ms ease,\n    opacity 100ms ease;\n}\n\n@media (hover: hover) {\n  html[data-dsh-motion=\"on\"] button[class*=\"_toBottom\"]:hover {\n    transform: translateY(-2px);\n  }\n\n}\n\nhtml[data-dsh-motion=\"on\"] button[class*=\"_toBottom\"]:active {\n  transform: translateY(0) scale(0.94);\n  transition-duration: 80ms;\n}\n\n/* Tabs, menu entries and options acknowledge the press without moving\n * their hit boxes or changing layout. */\nhtml[data-dsh-motion=\"on\"] :is([role=\"tab\"], [role=\"option\"], [role=\"menuitem\"]) {\n  transition:\n    background-color 180ms ease,\n    color 180ms ease,\n    transform 150ms var(--dshm-ease-out),\n    opacity 100ms ease;\n}\n\nhtml[data-dsh-motion=\"on\"] :is([role=\"tab\"], [role=\"option\"], [role=\"menuitem\"]):active {\n  transform: scale(0.985);\n  transition-duration: 70ms;\n}\n\n/* Claude's quiet depth on dialogs: a soft warm shadow, no hard rule. */\nhtml[data-dsh-motion-skin=\"on\"] [role=\"dialog\"] {\n  box-shadow:\n    0 0 0 0.5px color-mix(in srgb, var(--dshm-clay) 12%, var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.15))),\n    0 3px 8px rgba(45, 30, 15, 0.05),\n    0 34px 84px -28px rgba(45, 30, 15, 0.34);\n}\n\n/* ==========================================================================\n   6. Settings row (rendered through the official settings.general.item slot)\n   ========================================================================== */\n\n.dshm-settings {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 12px 24px;\n  padding: 16px 0;\n  border-bottom: 0.5px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.2));\n}\n\n.dshm-settings-head {\n  flex: 1 1 220px;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.dshm-settings-title {\n  color: var(--dsw-alias-label-primary, inherit);\n  font-size: 14px;\n  font-weight: 500;\n  line-height: 22px;\n}\n\n.dshm-settings-desc {\n  color: var(--dsw-alias-label-tertiary, #8a8a8e);\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 18px;\n}\n\n.dshm-settings-controls {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  flex: none;\n}\n\n.dshm-seg {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n  padding: 3px;\n  border-radius: 999px;\n  background: var(--dsw-alias-bg-module-platform, rgba(128, 128, 128, 0.12));\n}\n\n.dshm-seg-btn {\n  appearance: none;\n  border: 0;\n  margin: 0;\n  padding: 5px 10px;\n  border-radius: 999px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #6a6760);\n  font: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 18px;\n  white-space: nowrap;\n  cursor: pointer;\n  transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease, opacity 100ms ease;\n}\n\n.dshm-seg-btn:hover {\n  color: var(--dsw-alias-label-primary, inherit);\n}\n\n.dshm-seg-btn:active {\n  opacity: 0.8;\n}\n\n.dshm-seg-btn[data-active] {\n  color: var(--dsw-alias-label-primary, inherit);\n  background: var(--dsw-alias-bg-layer-1, #ffffff);\n  box-shadow:\n    0 1px 2px rgba(40, 25, 10, 0.08),\n    0 5px 14px -7px rgba(40, 25, 10, 0.24);\n}\n\n.dshm-seg-btn:focus-visible,\n.dshm-skin-toggle:focus-visible {\n  outline: 2px solid var(--dsw-alias-state-business-primary, var(--dshm-clay));\n  outline-offset: 2px;\n}\n\n.dshm-skin-toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  height: 34px;\n  padding: 0 12px 0 10px;\n  border: 1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25));\n  border-radius: 999px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #6a6760);\n  font: inherit;\n  font-family: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 18px;\n  cursor: pointer;\n  transition: border-color 240ms ease, color 240ms ease, background-color 240ms ease, opacity 100ms ease;\n}\n\n.dshm-skin-toggle:hover {\n  color: var(--dsw-alias-label-primary, inherit);\n  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.08));\n}\n\n.dshm-skin-toggle:active {\n  opacity: 0.8;\n}\n\n.dshm-skin-toggle[data-on] {\n  color: var(--dshm-clay);\n  border-color: color-mix(in srgb, var(--dshm-clay) 45%, transparent);\n  background: color-mix(in srgb, var(--dshm-clay) 8%, transparent);\n}\n\n.dshm-skin-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: currentColor;\n  opacity: 0.5;\n  transition: opacity 240ms ease, scale 320ms var(--dshm-ease-spring);\n}\n\n.dshm-skin-toggle[data-on] .dshm-skin-dot {\n  opacity: 1;\n  scale: 1.15;\n}\n\n/* ==========================================================================\n   7. Accessibility — one switch turns every custom motion off\n   ========================================================================== */\n\n@media (prefers-reduced-motion: reduce) {\n  html[data-dsh-motion] [data-composer-card],\n  html[data-dsh-motion] [data-dshm-send],\n  html[data-dsh-motion] [data-dshm-send] svg,\n  html[data-dsh-motion] :is([role=\"dialog\"], [role=\"menu\"], [role=\"listbox\"], [role=\"tooltip\"]),\n  html[data-dsh-motion] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]) {\n    animation: none !important;\n    transition: none !important;\n  }\n\n  html[data-dsh-motion] [data-composer-card]:focus-within {\n    translate: none;\n  }\n\n  html[data-dsh-motion] :is(button, [role=\"button\"])[data-dshm-press] {\n    opacity: 1 !important;\n    transition: none !important;\n  }\n\n  html[data-dsh-motion] [data-dshm-send].dshm-send-morph svg {\n    animation: none !important;\n  }\n\n  html[data-dsh-motion] [data-dshm-send] svg {\n    transform: none !important;\n  }\n\n  html[data-dsh-motion] :is(button, [role=\"button\"])[aria-expanded] svg[data-icon*=\"chevron\"],\n  html[data-dsh-motion] button[class*=\"_toBottom\"],\n  html[data-dsh-motion] :is([data-row-key^=\"session:\"], [data-row-key^=\"workspace:\"]),\n  html[data-dsh-motion] :is([role=\"tab\"], [role=\"option\"], [role=\"menuitem\"]) {\n    transform: none !important;\n    transition: none !important;\n  }\n\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  html[data-dsh-motion-skin=\"on\"] body {\n    --dsw-menu-surface-fill: #ffffff;\n    --dsw-specific-menu: #ffffff;\n  }\n\n  html[data-dsh-motion-skin=\"on\"] body[data-ds-dark-theme],\n  html[data-dsh-motion-skin=\"on\"] body[data-dshm-dark] {\n    --dsw-menu-surface-fill: #2c2c2a;\n    --dsw-specific-menu: #2c2c2a;\n  }\n}\n"
     /* Paper Motion runtime — classic script, no dependencies.
      *
      * Claude's send motion, calibrated against a real recording and adapted for
@@ -255,6 +255,9 @@ window.__ModuleLoader__.load({
               roundBaseEl: null,
               pinDisabled: false,
               turnNavUntil: 0,
+              suppressAutoUntil: 0,
+              answerDirty: true,
+              lastPinTurnCheckAt: 0,
               lastResult: null,
             }
             // While an answer is streaming, its top edge is held on the reading
@@ -394,6 +397,7 @@ window.__ModuleLoader__.load({
           turnFocus.roundBaseEl = null
           turnFocus.pinDisabled = false
           turnFocus.turnNavUntil = 0
+          turnFocus.suppressAutoUntil = 0
           streamPin.active = false
           streamPin.answer = null
           streamPin.turn = null
@@ -440,6 +444,7 @@ window.__ModuleLoader__.load({
           turnFocus.roundBaseEl = null
           turnFocus.pinDisabled = false
           turnFocus.turnNavUntil = 0
+          turnFocus.suppressAutoUntil = 0
           stopStreamPin(scrollGlide)
           pending = null
           cancelFlight()
@@ -670,7 +675,8 @@ window.__ModuleLoader__.load({
 
         function scrollGlideBusy(state) {
           if (!motionActive()) return true
-          if (nowMs() < state.nativeSmoothUntil) return true
+          var now = nowMs()
+          if (now < state.nativeSmoothUntil) return true
           var scroller = state.scroller
           try {
             // DSH disables scroll anchoring while its own fold choreography runs,
@@ -683,7 +689,19 @@ window.__ModuleLoader__.load({
               var col = state.observed[i]
               if (col && col.isConnected && col.hasAttribute('data-input-fold')) return true
             }
-            if (scroller.querySelector('[data-input-fold], [data-chat-motion="collapse"], [data-chat-motion="reveal"]')) return true
+            // The full-document fold scan is expensive (this runs on every glide
+            // frame and every DSH scrollTop write). Only run it during a short
+            // window after fold-related attributes are observed, throttled to
+            // ~12 scans/s; the column checks above stay immediate.
+            if (now < (state.foldCheckUntil || 0)) {
+              if (!state.lastFoldScanAt || now - state.lastFoldScanAt >= 80) {
+                state.lastFoldScanAt = now
+                state.foldActive = !!scroller.querySelector('[data-input-fold], [data-chat-motion="collapse"], [data-chat-motion="reveal"]')
+              }
+              if (state.foldActive) return true
+            } else if (state.foldActive) {
+              state.foldActive = false
+            }
           } catch (_) { /* noop */ }
           return false
         }
@@ -768,6 +786,18 @@ window.__ModuleLoader__.load({
           if (state.disposed) return false
           var now = nowMs()
           var actual = scrollRawTop(state)
+          // Conversation switch: let DSH restore the new transcript's scroll
+          // position natively instead of easing a full-page travel. Smooth follow
+          // resumes on its own once the switch window has passed.
+          if (now < turnFocus.suppressAutoUntil) {
+            state.glide = null
+            releaseVirtualTop(state)
+            var nativeMax = Math.max(0, state.scroller.scrollHeight - state.scroller.clientHeight)
+            state.lastTop = clamp(numeric, 0, nativeMax)
+            state.lastRawMoveAt = -1e9
+            state.lastUserAt = now
+            return false
+          }
           if (state.userPointer || scrollGlideBusy(state)) {
             state.glide = null
             releaseVirtualTop(state)
@@ -812,6 +842,23 @@ window.__ModuleLoader__.load({
               flashVirtualTop(state, target)
               return true
             }
+          }
+          // Running thinking/process phase: DSH rewrites the floor on every new
+          // line. Smoothing each write turns one native jump into dozens of
+          // scrollTop writes per second, and every write runs DSH's own onScroll /
+          // layout work. On displays where that drops frames, match native DSH
+          // here: land immediately. One-shot polish (answer reading-line glide,
+          // idle following, user-initiated back-to-bottom) still runs below.
+          if (tailWrite && !turnFocus.userDetached && !turnFocus.doneForRun && !streamPin.active &&
+              !(state.glide && state.glide.stream) &&
+              (turnFocus.running || isTurnRunning())) {
+            if (state.glide) {
+              state.glide = null
+              releaseVirtualTop(state)
+            }
+            state.lastTop = target
+            state.lastRawMoveAt = -1e9
+            return false
           }
           // A goal-driven continuation (or a very fast user send) can write its
           // first tail-follow before the MutationObserver reports the Stop button.
@@ -910,6 +957,9 @@ window.__ModuleLoader__.load({
             lastUserAt: -1e9,
             lastRawMoveAt: -1e9,
             userPointer: false,
+            foldCheckUntil: nowMs() + 400,
+            lastFoldScanAt: 0,
+            foldActive: false,
             disposed: false,
           }
           // Intercept DSH's programmatic scrollTop writes at the source. Keeping
@@ -1070,6 +1120,8 @@ window.__ModuleLoader__.load({
           turnFocus.armed = true
           turnFocus.doneForRun = false
           turnFocus.userDetached = false
+          turnFocus.answerDirty = true
+          turnFocus.lastPinTurnCheckAt = 0
           turnFocus.attempts = 0
           turnFocus.focusing = false
           turnFocus.focusUntil = 0
@@ -1120,21 +1172,32 @@ window.__ModuleLoader__.load({
 
         function findAnswerFocusBlock(scroller) {
           var answers = scroller.querySelectorAll('[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"]')
-          var best = null
-          var bestTurn = -Infinity
+          var count = answers.length
+          if (count === 0) return null
+          var candidates = []
           for (var i = 0; i < answers.length; i++) {
             var el = answers[i]
             if (el.closest && el.closest('.dshm-layer')) continue
             if (el.closest && el.closest('[data-turn-process-hidden="true"]')) continue
-            var rect = el.getBoundingClientRect()
-            if (rect.width < 80 || rect.height < 8) continue
             var turn = Number(el.getAttribute('data-chat-turn'))
             if (!isFinite(turn)) turn = i
-            // Latest model turn wins; within one turn, the first response block
-            // is where the answer text visually begins.
-            if (turn > bestTurn) { best = el; bestTurn = turn }
+            candidates.push({ el: el, turn: turn, order: i })
           }
-          return best
+          if (candidates.length === 0) return null
+          // Latest visible model turn wins; within one turn, the first response
+          // block in DOM order is where the answer text visually begins. Sort
+          // first and only run getBoundingClientRect() from the newest turn down:
+          // checking every historical answer (the old loop did) forced dozens of
+          // layout reads on every streaming refresh.
+          candidates.sort(function (a, b) {
+            if (b.turn !== a.turn) return b.turn - a.turn
+            return a.order - b.order
+          })
+          for (var c = 0; c < candidates.length; c++) {
+            var rect = candidates[c].el.getBoundingClientRect()
+            if (rect.width >= 80 && rect.height >= 8) return candidates[c].el
+          }
+          return null
         }
 
         function measureTurnGeometry(scroller, answer, state) {
@@ -1208,17 +1271,24 @@ window.__ModuleLoader__.load({
           stopStreamPin(scrollGlide)
           var scroller = findConversationScroller(null)
           turnFocus.roundBaseEl = scroller ? findAnswerFocusBlock(scroller) : null
+          turnFocus.answerDirty = true
+          turnFocus.lastPinTurnCheckAt = 0
           turnFocus.lockTailUntil = 0
           turnFocus.pinDisabled = false
         }
 
-        function pinStreamingAnswer(state, tailValue) {
+        function pinStreamingAnswer(state, tailValue, knownAnswer) {
           if (!state || !state.scroller || !state.scroller.isConnected) return false
           if (!turnFocus.armed || turnFocus.doneForRun || turnFocus.userDetached) return false
           if (turnFocus.pinDisabled) return false
+          if (nowMs() < turnFocus.suppressAutoUntil) return false
           if (state.userPointer || scrollGlideBusy(state)) return false
           var scroller = state.scroller
-          var answer = findAnswerFocusBlock(scroller)
+          var answer = knownAnswer || null
+          if (!answer) {
+            answer = findAnswerFocusBlock(scroller)
+            turnFocus.answerDirty = false
+          }
           if (!answer) {
             if (streamPin.active) stopStreamPin(state)
             return false
@@ -1233,15 +1303,19 @@ window.__ModuleLoader__.load({
             streamPin.answer = answer
             streamPin.turn = answerTurn
           } else if (streamPin.active && streamPin.answer === answer) {
-            var currentTurn = latestChatTurn(scroller)
-            var pinnedTurn = Number(streamPin.turn)
-            if (currentTurn != null && isFinite(pinnedTurn) && currentTurn > pinnedTurn) {
-              var oldAnswer = streamPin.answer
-              var oldTurn = streamPin.turn
-              stopStreamPin(state)
-              turnFocus.roundBaseEl = oldAnswer
-              turnFocus.roundBaseTurn = oldTurn
-              return false
+            var turnNow = nowMs()
+            if (turnNow - (turnFocus.lastPinTurnCheckAt || 0) >= 300) {
+              turnFocus.lastPinTurnCheckAt = turnNow
+              var currentTurn = latestChatTurn(scroller)
+              var pinnedTurn = Number(streamPin.turn)
+              if (currentTurn != null && isFinite(pinnedTurn) && currentTurn > pinnedTurn) {
+                var oldAnswer = streamPin.answer
+                var oldTurn = streamPin.turn
+                stopStreamPin(state)
+                turnFocus.roundBaseEl = oldAnswer
+                turnFocus.roundBaseTurn = oldTurn
+                return false
+              }
             }
           }
 
@@ -1284,6 +1358,7 @@ window.__ModuleLoader__.load({
         function refreshStreamPin() {
           if (!turnFocus.armed || turnFocus.doneForRun || turnFocus.userDetached) return
           if (turnFocus.pinDisabled) return
+          if (nowMs() < turnFocus.suppressAutoUntil) return
           if (!streamPin.active && !turnFocus.running) return
           var state = scrollGlide
           if (!state || state.disposed || !state.scroller || !state.scroller.isConnected) return
@@ -1292,7 +1367,16 @@ window.__ModuleLoader__.load({
             stopStreamPin(state)
             return
           }
-          pinStreamingAnswer(state, null)
+          var known = null
+          if (streamPin.active) {
+            if (!turnFocus.answerDirty) known = streamPin.answer
+          } else if (!turnFocus.answerDirty && turnFocus.roundBaseEl && turnFocus.roundBaseEl.isConnected) {
+            // Process / thinking phase: the baseline answer is still the newest
+            // response block. Nothing to measure or pin until a new response row
+            // mounts (which marks answerDirty from the mutation observer).
+            return
+          }
+          pinStreamingAnswer(state, null, known)
         }
 
         function runTurnFocus(reason) {
@@ -1411,10 +1495,18 @@ window.__ModuleLoader__.load({
           }
         }
 
-        function pumpTurnFocus(changed) {
+        function pumpTurnFocus(changed, urgent) {
           if (!started || disposed || !prefs.enabled) return
           var now = nowMs()
           if (changed) turnFocus.lastActivityAt = now
+          // While a turn is already running, transcript-only mutations arrive at
+          // token / thinking-line frequency. Polling the Stop button and refreshing
+          // pin geometry at that rate is wasted work; composer changes (Stop <->
+          // send swap) are marked urgent and still processed immediately.
+          if (turnFocus.running && !turnFocus.doneForRun && !urgent) {
+            if (now - (turnFocus.lastPumpAt || 0) < 100) return
+          }
+          turnFocus.lastPumpAt = now
           var running = isTurnRunning()
           if (running) {
             if (!turnFocus.running || turnFocus.doneForRun) {
@@ -1473,6 +1565,16 @@ window.__ModuleLoader__.load({
             return
           }
           var now = nowMs()
+          // Tail-follow during a running turn can retarget continuously as process
+          // lines / tokens arrive. Paint that smoothing at ~30fps: every written
+          // scrollTop fires DSH's own scroll listeners and layout reads, so halving
+          // those writes leaves the main thread free for React to keep 60fps.
+          if (state.glide && state.glide.hold && !state.glide.focus && !state.glide.stream &&
+              now - (state.glide.lastPaintAt || 0) < 28 &&
+              (turnFocus.running || isTurnRunning())) {
+            scheduleScrollTick(state)
+            return
+          }
           var actual = scrollRawTop(state)
           if (scrollGlideBusy(state)) {
             // Native smooth scroll / DSH fold choreography is already in charge.
@@ -1504,6 +1606,7 @@ window.__ModuleLoader__.load({
               }
               state.lastTop = actual
             } else {
+              glide.lastPaintAt = now
               // Exact critically-damped spring integration over a frame-clamped
               // dt. Retargeting only changes glide.to, so both position and
               // velocity stay continuous across DSH floor updates.
@@ -1518,7 +1621,7 @@ window.__ModuleLoader__.load({
               var settleSlack = glide.focus || glide.stream ? 4.5 : 2.5
               if (Math.abs(glide.to - actual) <= settleSlack && Math.abs(glide.vel) < 120) {
                 scrollRawSet(state, glide.to)
-                state.lastTop = scrollRawTop(state)
+                state.lastTop = glide.to
                 if (glide.focus) turnFocus.focusing = false
                 state.glide = null
                 if (!(glide.stream && streamPin.active)) releaseVirtualTop(state)
@@ -1542,7 +1645,7 @@ window.__ModuleLoader__.load({
               }
               if (Math.abs(next - glide.to) < 0.2 && Math.abs(nextV) < 10) {
                 scrollRawSet(state, glide.to)
-                state.lastTop = scrollRawTop(state)
+                state.lastTop = glide.to
                 if (glide.focus) turnFocus.focusing = false
                 state.glide = null
                 if (!(glide.stream && streamPin.active)) releaseVirtualTop(state)
@@ -1551,7 +1654,7 @@ window.__ModuleLoader__.load({
               }
               scrollRawSet(state, next)
               glide.vel = nextV
-              state.lastTop = scrollRawTop(state)
+              state.lastTop = next
             }
             scheduleScrollTick(state)
             return
@@ -1896,8 +1999,43 @@ window.__ModuleLoader__.load({
           turnFocus.turnNavUntil = 0
         }
 
+        function prepareSessionSwitch() {
+          // Switching conversations replaces the transcript; drop every focus /
+          // pin / tail glide owned by the old session so the new one opens without
+          // a slow glide or stale completion/stream state. The next running
+          // session re-arms naturally when its Stop button is observed.
+          cancelTurnFocusTimer()
+          if (scrollGlide) {
+            if (scrollGlide.glide) {
+              scrollGlide.glide = null
+              scrollGlide.lastTop = scrollRawTop(scrollGlide)
+            }
+            stopStreamPin(scrollGlide, false)
+            releaseVirtualTop(scrollGlide)
+          }
+          turnFocus.running = false
+          turnFocus.armed = false
+          turnFocus.sawRunning = false
+          turnFocus.doneForRun = false
+          turnFocus.userDetached = false
+          turnFocus.focusing = false
+          turnFocus.focusUntil = 0
+          turnFocus.lockTailUntil = 0
+          turnFocus.pinDisabled = false
+          turnFocus.turnNavUntil = 0
+          turnFocus.attempts = 0
+          turnFocus.roundBaseEl = null
+          turnFocus.lastResult = null
+          turnFocus.suppressAutoUntil = nowMs() + 700
+        }
+
         function onDocumentClick(event) {
           if (!isElement(event.target) || !motionActive()) return
+          var sessionRow = event.target.closest ? event.target.closest('[data-row-key^="session:"]') : null
+          if (sessionRow) {
+            var selected = sessionRow.getAttribute('aria-selected') || sessionRow.getAttribute('data-selected')
+            if (selected === 'false') prepareSessionSwitch()
+          }
           if (turnNavigationControlFrom(event.target)) {
             // Clicking a turn tick is an explicit navigation away from the live
             // tail. Cancel pin/focus ownership for this turn so streamed chunks
@@ -2150,27 +2288,13 @@ window.__ModuleLoader__.load({
           } catch (_) { /* noop */ }
         }
 
-        function markRowEntrance(node) {
-          if (!motionActive() || systemReducedMotion(win)) return false
-          if (!isElement(node) || !node.isConnected || !node.matches) return false
-          if (node.closest && node.closest('.dshm-layer')) return false
-          var kind = node.getAttribute('data-chat-flow-kind')
-          if (!kind || kind === 'user' || kind === 'steering') return false
-          if (node.matches('[data-submission-echo]')) return false
-          if (node.querySelector && node.querySelector('[data-chat-flow-kind]')) return false
-          if (node.classList.contains('dshm-row-enter')) return false
-          node.classList.add('dshm-row-enter')
-          win.setTimeout(function () {
-            try { node.classList.remove('dshm-row-enter') } catch (_) { /* noop */ }
-          }, 420)
-          return true
-        }
-
         function onMutations(records) {
           var added = []
           var conversationChanged = false
           var attributeSeen = false
-          var entranceLeft = 4
+          var composerDirty = false
+          var composerTouched = false
+          var foldSignal = false
           var scroller = scrollGlide && scrollGlide.scroller
           var scrollerLive = !!(scroller && scroller.isConnected)
           for (var r = 0; r < records.length; r++) {
@@ -2181,7 +2305,15 @@ window.__ModuleLoader__.load({
             var inComposer = !!(target && target.closest && target.closest('[data-composer-card]'))
             if (record.type === 'attributes') {
               attributeSeen = true
-              markSendButtons(target)
+              var attr = record.attributeName
+              if (attr === 'data-input-fold' || attr === 'data-chat-motion') foldSignal = true
+              // Only touch the send-button marking code when the composer (or a
+              // composer card itself) is involved; sidebar / transcript attribute
+              // churn used to run querySelectorAll over arbitrary subtrees.
+              if (inComposer || (target && target.matches && target.matches('[data-composer-card]'))) {
+                composerTouched = true
+                markSendButtons(target)
+              }
               if (!inComposer && (!scrollerLive || (target && (target === scroller || scroller.contains(target))))) {
                 conversationChanged = true
               }
@@ -2208,23 +2340,29 @@ window.__ModuleLoader__.load({
               var node = record.addedNodes[n]
               if (!isElement(node)) continue
               if (node.closest && node.closest('.dshm-layer')) continue
-              if (!inConversation && node.querySelector && node.querySelector('[data-conversation-scroll]')) inConversation = true
-              if ((node.matches && node.matches('[data-composer-card]')) ||
-                  (node.querySelector && node.querySelector('[data-composer-card]'))) {
-                markSendButtons(node)
+              if (node.matches) {
+                if (node.matches('[data-composer-card]')) {
+                  composerDirty = true
+                  composerTouched = true
+                }
+                if (node.matches('[data-chat-motion], [data-input-fold]')) foldSignal = true
+                if (inConversation && node.matches('[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"]')) {
+                  turnFocus.answerDirty = true
+                }
               }
-              if (inConversation && scrollerLive && entranceLeft > 0 && markRowEntrance(node)) entranceLeft--
               if (inConversation && (pending || active || preparing)) collectRows(node, added)
             }
             if (inConversation) conversationChanged = true
           }
+          if (composerDirty) markSendButtons(doc)
+          if (foldSignal && scrollGlide) scrollGlide.foldCheckUntil = nowMs() + 1800
           if (added.length > 0) processAddedRows(added)
           if (pending && Date.now() - pending.at > PENDING_TTL) pending = null
           if (motionActive() && (!scrollGlide || !scrollGlide.scroller || !scrollGlide.scroller.isConnected)) {
             ensureScrollGlide()
           }
-          if (conversationChanged) pumpTurnFocus(true)
-          else if (attributeSeen) pumpTurnFocus(false)
+          if (conversationChanged) pumpTurnFocus(true, composerTouched)
+          else if (attributeSeen) pumpTurnFocus(false, composerTouched)
         }
 
         function processAddedRows(rows) {
