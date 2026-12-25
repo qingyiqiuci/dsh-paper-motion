@@ -53,7 +53,15 @@
 
 ## 安装与预览
 
-项目附带安装脚本 `install.ps1`（Windows）：自动探测或手动指定 DSH profile，把本插件加入 profile 的依赖与 bundle，并支持一键卸载还原。也可以手动把本包加入 DSH profile 的 `dependencies` 和 `dsh.profile.bundles`。安装后重启 DSH 桌面端生效。
+一键安装（DSH 插件市场 / npm）：
+
+```sh
+dsh plugin --profile web add dsh-paper-motion
+```
+
+也可以用项目附带的安装脚本 `install.ps1`（Windows）：自动探测或手动指定 DSH profile，把本插件加入 profile 的依赖与 bundle，并支持一键卸载还原。或手动把本包加入 DSH profile 的 `dependencies` 和 `dsh.profile.bundles`。安装后重启 DSH 桌面端生效。
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
 
 不想先动 DSH，可以直接打开 `preview/index.html` 体验发送飞行、力度切换、深浅色和暖纸开关。
 

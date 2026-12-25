@@ -2,4 +2,4 @@
 # The row id stays stable so profile patches and re-adds can target it.
 - insert:
     - id: chameleon-motion
-      name: '@chameleon/dsh-plugin-motion'
+      name: 'dsh-paper-motion'

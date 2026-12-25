@@ -1,5 +1,5 @@
 {
-  "name": "@chameleon/dsh-plugin-motion",
+  "name": "dsh-paper-motion",
   "version": "0.1.0",
   "description": "Paper Motion — Apple-style fluid interaction choreography with Claude's warm-paper aesthetic for DeepSeek Harness.",
   "type": "module",
@@ -12,14 +12,9 @@
   },
   "files": [
     "src/",
-    "preview/",
-    "tools/",
-    "shots/",
     "cordis.patch.yml",
     "README.md",
-    "LICENSE",
-    "build.mjs",
-    "install.ps1"
+    "LICENSE"
   ],
   "scripts": {
     "build": "node build.mjs",
@@ -54,5 +49,10 @@
       "inject": [],
       "platform": "web"
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qingyiqiuci/dsh-paper-motion.git"
+  },
+  "homepage": "https://github.com/qingyiqiuci/dsh-paper-motion"
 }
